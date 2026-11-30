@@ -19,3 +19,11 @@ RUN playwright install-deps chromium \
 RUN pip install --no-cache-dir --no-deps "changedetection.io-cloak-browser==${CLOAK_PLUGIN_VERSION}" \
     && pip install --no-cache-dir "cloakbrowser==${CLOAKBROWSER_VERSION}" \
     && python3 -c "import changedetection_cloak_browser, cloakbrowser"
+
+# cloakbrowser >=0.7 opens contexts with no_viewport=True unless a viewport is passed, so
+# page.viewport_size is None and changedetection's screenshot step crashes ("'NoneType' object is
+# not subscriptable") on every fetch. Plugin 0.1.1 passes none; give it changedetection's default.
+RUN f="$(python3 -c 'import changedetection_cloak_browser.fetcher as m; print(m.__file__)')" \
+    && sed -i "s|accept_downloads=False,|accept_downloads=False, viewport={'width': 1280, 'height': 1024},|" "${f}" \
+    && grep -q "viewport={'width': 1280" "${f}" \
+    && python3 -c "import changedetection_cloak_browser.fetcher"
