@@ -85,7 +85,7 @@ spec:
               AGENTS_ENABLED: "true"
               AGENTS_BUILTIN_MCP_URL: http://127.0.0.1:8765/mcp
               AGENTS_DEFAULT_PROVIDER: openai_compatible
-              AGENTS_DEFAULT_MODEL: workstation/qwen3.8-27b-ud-iq3_s
+              AGENTS_DEFAULT_MODEL: workstation/qwen3.8-27b
               AGENTS_OPENAI_COMPAT_BASE_URL: http://litellm.ai.svc.cluster.local:4000/v1
               AGENTS_OPENAI_COMPAT_API_KEY:
                 valueFrom:

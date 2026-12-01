@@ -8,7 +8,7 @@ spec:
   keyAlias: securo
   # Empty would permit every model on the proxy.
   models:
-    - workstation/qwen3.8-27b-ud-iq3_s
+    - workstation/qwen3.8-27b
   proxyNamespace: ai
   proxyRef: litellm
   secretName: securo-litellm
