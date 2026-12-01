@@ -15,4 +15,5 @@ spec:
     apiKey: none
   info:
     mode: chat
-    maxInputTokens: 16384
+    maxInputTokens: 8192
+    supportsVision: true

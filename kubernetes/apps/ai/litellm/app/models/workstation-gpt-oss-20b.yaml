@@ -15,5 +15,6 @@ spec:
     apiKey: none
   info:
     mode: chat
-    maxInputTokens: 65536
+    maxInputTokens: 120832
+    maxOutputTokens: 32768
     supportsFunctionCalling: true

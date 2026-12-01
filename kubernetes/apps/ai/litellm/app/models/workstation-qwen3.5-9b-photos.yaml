@@ -16,3 +16,4 @@ spec:
   info:
     mode: chat
     maxInputTokens: 8192
+    supportsVision: true
