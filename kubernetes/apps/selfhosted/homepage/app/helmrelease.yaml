@@ -286,6 +286,10 @@ spec:
                   icon: spoolman.png
                   href: https://spoolman.negative7.com
                   description: Filament Manager
+              - PrintBuddy:
+                  icon: mdi-printer-3d-nozzle
+                  href: https://printbuddy.negative7.com
+                  description: 3D Printer Dashboard
               - Paperless:
                   icon: paperless-ngx.png
                   href: https://paperless.negative7.com
