@@ -19,6 +19,8 @@ spec:
       namespace: database
     - name: kanidm
       namespace: security
+    - name: litellm
+      namespace: ai
   interval: 1h
   path: "./kubernetes/apps/selfhosted/securo/app"
   postBuild:

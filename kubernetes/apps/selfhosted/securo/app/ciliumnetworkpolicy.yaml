@@ -1,7 +1,8 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
 # Backend (API + Celery): egress label `internet` limits bank sync (SimpleFIN) to the world;
-# this adds the in-cluster allows: Postgres pooler, Valkey and envoy-external (idm.negative7.com for SSO).
+# this adds the in-cluster allows: Postgres pooler, Valkey, LiteLLM (assistant) and envoy-external
+# (idm.negative7.com for SSO).
 # Ingress: only the frontend nginx reaches the API.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -30,6 +31,9 @@ spec:
         - matchLabels:
             app.kubernetes.io/name: securo-valkey
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: litellm
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: network
             gateway.networking.k8s.io/gateway-name: envoy-external
   egress:
@@ -48,6 +52,14 @@ spec:
       toPorts:
         - ports:
             - port: "6379"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: litellm
+      toPorts:
+        - ports:
+            - port: "4000"
               protocol: TCP
     - # idm.negative7.com is routed through envoy-external (hairpinned in-cluster)
       toEndpoints:
