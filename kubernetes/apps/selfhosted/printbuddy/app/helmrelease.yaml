@@ -38,6 +38,7 @@ spec:
               DEBUG: false
               LOG_LEVEL: INFO
               LOG_TO_FILE: false
+              SLICER_API_URL: http://localhost:3003
             probes:
               liveness: &probes
                 enabled: true
@@ -74,6 +75,41 @@ spec:
                 # the bounding set the kernel refuses to exec it (EPERM, exit 126).
                 add:
                   - NET_BIND_SERVICE
+          # Integrated slicer; the API is unauthenticated, so it is only reachable
+          # over localhost inside the pod (no Service port, no route).
+          orca-slicer:
+            image:
+              repository: docker.io/vmhomelabde/printbuddy-orca-slicer-api
+              tag: v0.2.5.5@sha256:feac277a2dc349cb4449947df151b607d9eb2b2b3afdb4297668677ac7f3ab7d
+            env:
+              # 3000/3002 belong to PrintBuddy's virtual printers.
+              PORT: &slicerPort 3003
+              NODE_ENV: production
+              DATA_PATH: /app/data
+              HOME: /tmp
+            probes:
+              liveness: &slicerProbes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *slicerPort
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *slicerProbes
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 4Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
 
     service:
       app:
@@ -84,12 +120,23 @@ spec:
     persistence:
       data:
         existingClaim: printbuddy
-        globalMounts:
-          - path: /app/data
+        advancedMounts:
+          printbuddy:
+            app:
+              - path: /app/data
       logs:
         type: emptyDir
-        globalMounts:
-          - path: /app/logs
+        advancedMounts:
+          printbuddy:
+            app:
+              - path: /app/logs
+      # Slicer bundles/profile cache; PrintBuddy sends profiles with each slice.
+      slicer-data:
+        type: emptyDir
+        advancedMounts:
+          printbuddy:
+            orca-slicer:
+              - path: /app/data
       tmp:
         type: emptyDir
         globalMounts:
