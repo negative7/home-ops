@@ -14,6 +14,7 @@ resources:
   - ./workstation-qwen3.5-9b.yaml
   - ./workstation-qwen3.6-35b.yaml
   - ./workstation-qwen3.8-27b.yaml
+  - ./workstation-qwen3.8-27b-ud-iq3-s.yaml
   - ./workstation-qwen3.8-27b-mail.yaml
   - ./workstation-qwen3.6-35b-mail.yaml
   - ./workstation-qwen3.5-9b-mail.yaml
