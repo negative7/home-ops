@@ -4,6 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./ciliumnetworkpolicy.yaml
+  - ./claude-desktop.yaml
   - ./externalsecret.yaml
   - ./grafanadashboard.yaml
   - ./kanidmoauth2client.yaml

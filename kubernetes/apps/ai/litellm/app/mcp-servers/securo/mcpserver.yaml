@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: securo
+spec:
+  # Securo's built-in MCP server (mcp container in selfhosted/securo). The token acts as its
+  # minting user in one workspace; write tools only propose changes that are confirmed in Securo.
+  alias: securo
+  proxyRef: litellm
+  url: http://securo-app.selfhosted.svc.cluster.local:8765/mcp
+  transport: http
+  authType: bearer_token
+  authTokenRef:
+    name: securo-mcp-secret
+    key: token

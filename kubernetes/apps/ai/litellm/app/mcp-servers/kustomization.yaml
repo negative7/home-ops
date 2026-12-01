@@ -11,6 +11,7 @@ resources:
   - ./konflate/
   - ./kubectl/
   - ./kubesearch/
+  - ./securo/
   - ./sidero/
   - ./unifi-network/
   - ./victoria-logs/
