@@ -8,6 +8,10 @@ spec:
   keyAlias: securo
   # Empty would permit every model on the proxy.
   models:
+    - workstation/gemma4-26b
+    - workstation/gemma4-e4b
+    - workstation/gpt-oss-20b
+    - workstation/qwen3.6-35b
     - workstation/qwen3.8-27b
   proxyNamespace: ai
   proxyRef: litellm
