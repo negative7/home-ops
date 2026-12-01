@@ -10,6 +10,7 @@ configMapGenerator:
   - name: recyclarr
     files:
       - config/recyclarr.yaml
+      - config/settings.yml
 generatorOptions:
   annotations:
     kustomize.toolkit.fluxcd.io/substitute: disabled
