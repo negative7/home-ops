@@ -7,3 +7,4 @@ resources:
   - ./ocirepository.yaml
   - ./helmrelease.yaml
   - ./litellmvirtualkey.yaml
+  - ./pushsecret.yaml
