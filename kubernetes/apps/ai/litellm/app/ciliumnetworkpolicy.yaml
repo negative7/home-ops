@@ -52,6 +52,7 @@ spec:
             - key: app.kubernetes.io/name
               operator: In
               values:
+                - actual-budget-mcp
                 - flux-mcp
                 - grafana-mcp
                 - home-assistant-mcp
@@ -90,6 +91,7 @@ spec:
             - key: app.kubernetes.io/name
               operator: In
               values:
+                - actual-budget-mcp
                 - kubesearch-mcp
                 - unifi-network-mcp
           matchLabels:

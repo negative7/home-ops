@@ -1,0 +1,72 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: actual-budget-mcp
+spec:
+  alias: actual_budget
+  proxyRef: litellm
+  transport: http
+  authType: bearer_token
+  authTokenRef:
+    name: actual-budget-mcp-secret
+    key: ACTUAL_HTTP_TOKEN
+  workload:
+    image: ghcr.io/henfrydls/actual-budget-mcp:0.12.0@sha256:2980b9c7dea4fa9ae436504acff2434ae79777e721d0ade4eeeaed6aeff65d7b
+    automountServiceAccountToken: false
+    env:
+      - name: ACTUAL_SERVER_URL
+        value: http://actual.selfhosted.svc.cluster.local:5006
+      - name: ACTUAL_DATA_DIR
+        value: /data
+      - name: ACTUAL_HTTP_PORT
+        value: "3000"
+      - name: ACTUAL_HTTP_HOST
+        value: 0.0.0.0
+      - name: ACTUAL_HTTP_ALLOW_REMOTE
+        value: "true"
+      - name: ACTUAL_HTTP_ALLOWED_HOSTS
+        value: actual-budget-mcp.ai.svc.cluster.local,actual-budget-mcp.ai.svc,actual-budget-mcp
+      # No ACTUAL_HTTP_WRITE_TOKEN, so only the read-only /mcp path exists; READ_ONLY as a second guard
+      - name: ACTUAL_READ_ONLY
+        value: "true"
+    envFrom:
+      - secretRef:
+          name: actual-budget-mcp-secret
+    path: /mcp
+    podLabels:
+      app.kubernetes.io/name: actual-budget-mcp
+      egress.policy.home.arpa/block-all: "true"
+    podSecurityContext:
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      runAsGroup: 1000
+      runAsNonRoot: true
+      runAsUser: 1000
+      seccompProfile:
+        type: RuntimeDefault
+    port: 3000
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      readOnlyRootFilesystem: true
+    # Budget cache; re-downloaded from Actual on restart
+    volumeMounts:
+      - name: data
+        mountPath: /data
+      - name: tmp
+        mountPath: /tmp
+    volumes:
+      - name: data
+        emptyDir: {}
+      - name: tmp
+        emptyDir: {}
