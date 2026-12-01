@@ -184,14 +184,15 @@ spec:
               limits:
                 memory: 512Mi
             securityContext: *securityContext
-          # Built-in MCP server: the assistant's tools, reached over localhost only
+          # Built-in MCP server: the assistant's tools (localhost) and LiteLLM's `securo` MCP server
+          # (Service port mcp; every call needs a Securo-minted JWT)
           mcp:
             image: *image
             command:
               - uvicorn
               - mcp_server.main:app
               - --host
-              - 127.0.0.1
+              - 0.0.0.0
               - --port
               - "8765"
             env: *env
@@ -273,6 +274,8 @@ spec:
         ports:
           http:
             port: 8000
+          mcp:
+            port: 8765
       frontend:
         controller: frontend
         ports:

@@ -1,0 +1,29 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmteam_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMTeam
+metadata:
+  name: claude-desktop
+spec:
+  alias: claude-desktop
+  # MCP access to personal finance data for Claude Desktop (via mcp-remote).
+  mcpServers:
+    - actual_budget
+    - securo
+  # A name no model has keeps the team MCP-only (an empty list would allow every model).
+  models:
+    - no-default-models
+  proxyNamespace: ai
+  proxyRef: litellm
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: claude-desktop
+spec:
+  keyAlias: claude-desktop
+  teamID: claude-desktop
+  proxyNamespace: ai
+  proxyRef: litellm
+  secretName: claude-desktop-litellm

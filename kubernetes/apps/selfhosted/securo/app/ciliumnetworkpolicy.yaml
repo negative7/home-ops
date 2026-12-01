@@ -3,7 +3,7 @@
 # Backend (API + Celery): egress label `internet` limits bank sync (SimpleFIN) to the world;
 # this adds the in-cluster allows: Postgres pooler, Valkey, LiteLLM (assistant) and envoy-external
 # (idm.negative7.com for SSO).
-# Ingress: only the frontend nginx reaches the API.
+# Ingress: only the frontend nginx reaches the API; LiteLLM reaches the MCP server.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -21,6 +21,14 @@ spec:
       toPorts:
         - ports:
             - port: "8000"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: litellm
+      toPorts:
+        - ports:
+            - port: "8765"
               protocol: TCP
     # Same-node Service VIP replies count as new ingress on Cilium 1.20
     - fromEndpoints:
