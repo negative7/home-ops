@@ -7,7 +7,7 @@ FROM ghcr.io/dgtlmoon/changedetection.io:0.71.1@sha256:abac7e59b7dd891e25b4f9aba
 # renovate: datasource=pypi depName=changedetection.io-cloak-browser
 ARG CLOAK_PLUGIN_VERSION=0.1.1
 # renovate: datasource=pypi depName=cloakbrowser
-ARG CLOAKBROWSER_VERSION=0.7.3
+ARG CLOAKBROWSER_VERSION=0.7.4
 
 # Chromium runtime libraries, matched to the image's own Playwright version
 RUN playwright install-deps chromium \
