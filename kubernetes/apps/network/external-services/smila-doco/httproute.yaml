@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/httproute_v1.json
+# Forgejo's push webhook for negative7/smila lands here; doco-cd then fetches from the GitHub mirror
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: smila-doco
+  annotations:
+    gatus.home-operations.com/endpoint: |-
+      path: /v1/health
+spec:
+  hostnames:
+    - smila-doco.negative7.com
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+  rules:
+    - backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: smila-doco
+      # Only the push webhook and the health check; /v1/api/* (docker.sock on smartbastard) stays unreachable
+      matches:
+        - method: POST
+          path:
+            type: PathPrefix
+            value: /v1/webhook
+        - method: GET
+          path:
+            type: Exact
+            value: /v1/health

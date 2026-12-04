@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/backend_v1alpha1.json
+# doco-cd on smartbastard at the Smila site, reached over UniFi Site Magic
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  labels:
+    app.kubernetes.io/instance: smila-doco
+    app.kubernetes.io/name: smila-doco
+  name: smila-doco
+spec:
+  endpoints:
+    - ip:
+        address: 192.168.10.5
+        port: 8880
