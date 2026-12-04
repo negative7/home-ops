@@ -7,3 +7,14 @@ resources:
   - ./helmrelease.yaml
   - ./externalsecret.yaml
   - ./httproute.yaml
+# Smila site users (envoy-smila). Not in ks.yaml: cluster-apps replaces every ks spec.patches.
+# The kanidm-oidc component is added before these run; its name is still ${APP} here
+patches:
+  - target:
+      kind: KanidmOAuth2Client
+    patch: |-
+      - op: add
+        path: /spec/scopeMap/-
+        value:
+          group: site_smila
+          scopes: ["openid", "profile", "email", "groups"]
