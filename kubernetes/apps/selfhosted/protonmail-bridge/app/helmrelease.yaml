@@ -35,6 +35,8 @@ spec:
               tag: v3.27.2-5@sha256:3c65bc885043124cc8057ae4046aac44ade4c5d23fca98d5b1ef75658bd4a188
             # The image runs the bridge as PID 1, so the interactive login cannot share the pod with
             # it: until $HOME/.initialised exists the pod idles. First login (and any re-login):
+            #   (init must only run while the pod idles: only one bridge may use the volume, and since
+            #   v3.27.2-5 init no longer kills a running one. To re-login, see the last line first.)
             #   kubectl -n selfhosted exec -it deploy/protonmail-bridge -- bash /protonmail/entrypoint.sh init
             #     login / info (IMAP password for Bichon) / telemetry disable / exit
             #   kubectl -n selfhosted exec deploy/protonmail-bridge -- touch /root/.initialised
