@@ -37,6 +37,9 @@ spec:
             port: http-webhook
           initialDelaySeconds: 10
           timeoutSeconds: 5
+    extraArgs:
+      # envoy-smila serves the Smila site only; its DNS is rewritten by that site's AdGuard
+      - --gateway-label-filter=dns.negative7.com/exclude!=true
     triggerLoopOnEvent: true
     policy: sync
     sources:

@@ -1,0 +1,123 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/gateway_v1.json
+# Gateway for the Smila site (reached over UniFi Site Magic, which carries 10.2.0.0/24 but not
+# the 10.2.1.0/24 LB range). The listener list IS the whitelist: a route only works here if it
+# attaches to one of these sections. Every new app is an explicit decision.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: envoy-smila
+  labels:
+    # externaldns-unifi skips this Gateway, so routes with a second parent here don't get
+    # extra home DNS records. The Smila site's AdGuard rewrites the whitelisted names instead
+    dns.negative7.com/exclude: "true"
+spec:
+  gatewayClassName: envoy
+  infrastructure:
+    annotations:
+      lbipam.cilium.io/ips: 10.2.0.30
+  listeners:
+    - name: outline
+      protocol: HTTPS
+      port: 443
+      hostname: outline.negative7.com
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: selfhosted
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: negative7-com-tls
+    - name: git
+      protocol: HTTPS
+      port: 443
+      hostname: git.negative7.com
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: dev
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: negative7-com-tls
+    # Forgejo only
+    - name: ssh
+      protocol: TCP
+      port: 22
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: dev
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+# HTTPS listeners: only the Smila site's Default and homelab VLANs, plus home Default for
+# testing (hosts on 10.2.0.0/24 can't reach the /32). A route-level SecurityPolicy would
+# replace this one, so don't whitelist apps that use components/kanidm-oidc/envoy here
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: envoy-smila
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-smila
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: smila-site
+        action: Allow
+        principal:
+          clientCIDRs:
+            - 192.168.1.0/24
+            - 192.168.10.0/24
+            - 10.0.1.0/24
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+# Same source CIDRs at L3/L4, which also covers the TCP (SSH) listener. Source IPs survive:
+# Site Magic routes without NAT, and the Service is externalTrafficPolicy Local
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-smila-ingress
+spec:
+  endpointSelector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: envoy-smila
+  ingress:
+    # Health checks and metrics
+    - fromEntities:
+        - all
+      toPorts:
+        - ports:
+            - port: "19001"
+              protocol: TCP
+            - port: "19002"
+              protocol: TCP
+            - port: "19003"
+              protocol: TCP
+    # Unprivileged listener ports on the pod: 443 → 10443, 22 → 10022
+    - fromCIDR:
+        - 192.168.1.0/24
+        - 192.168.10.0/24
+        - 10.0.1.0/24
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
+            - port: "10443"
+              protocol: UDP
+            - port: "10022"
+              protocol: TCP
+    # xDS replies from the controller (see envoy-external-ingress)
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: gateway-helm
+            control-plane: envoy-gateway

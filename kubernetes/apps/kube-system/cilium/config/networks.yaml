@@ -10,6 +10,24 @@ spec:
     - cidr: 10.2.1.0/24
 
 ---
+# Single on-subnet IP for envoy-smila: Site Magic carries 10.2.0.0/24 to the Smila site but
+# not 10.2.1.0/24. The BGP /32 beats the UDM's connected /24, so it's reachable over Site
+# Magic and from other home VLANs, but not from hosts on 10.2.0.0/24 itself (they ARP for it).
+# Keep 10.2.0.30 outside the homelab DHCP range (.50-.254) on the home UDM.
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: smila
+spec:
+  blocks:
+    - start: 10.2.0.30
+      stop: 10.2.0.30
+  serviceSelector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: envoy-smila
+      gateway.envoyproxy.io/owning-gateway-namespace: network
+
+---
 apiVersion: cilium.io/v2
 kind: CiliumBGPAdvertisement
 metadata:

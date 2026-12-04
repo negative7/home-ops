@@ -127,3 +127,7 @@ spec:
         - name: envoy-internal
           namespace: network
           sectionName: ssh
+        # Smila site whitelist
+        - name: envoy-smila
+          namespace: network
+          sectionName: ssh

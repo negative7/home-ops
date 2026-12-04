@@ -102,6 +102,10 @@ spec:
         parentRefs:
           - name: envoy-internal
             namespace: network
+          # Smila site whitelist
+          - name: envoy-smila
+            namespace: network
+            sectionName: outline
     service:
       app:
         ports:
