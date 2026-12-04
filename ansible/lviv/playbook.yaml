@@ -113,6 +113,19 @@
             fsid: f11a6dff-f103-4386-8de0-2673ea390f12
             clients: 10.0.5.3
             options: rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000
+          # Smila site, over UniFi Site Magic. Plain directories (not datasets) so the
+          # tank/backups sanoid snapshots cover them. smartbastard gets the whole tree;
+          # the Smila UDM's AdGuard container only its udm/ subdirectory
+          - path: /mnt/tank/backups/smila
+            fsid: bc63abae-8626-40b3-bb7d-1a2c3e163ff1
+            clients: 192.168.10.5
+            options: rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000
+            create: true
+          - path: /mnt/tank/backups/smila/udm
+            fsid: 4c3fb50d-c6f0-42f3-86ae-4ad4bbe42f81
+            clients: 192.168.5.3
+            options: rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000
+            create: true
         smb_shares:
           - {name: data, path: /mnt/tank/data}
           - {name: backups, path: /mnt/tank/backups}
@@ -148,6 +161,18 @@
             group: root
             mode: "0644"
           notify: Restart docker
+
+        # exportfs fails on a missing path; only exports flagged `create` (plain directories)
+        - name: services | NFS export directories
+          ansible.builtin.file:
+            path: "{{ item.path }}"
+            state: directory
+            owner: "1000"
+            group: "1000"
+            mode: "0750"
+          loop: "{{ nfs_exports | selectattr('create', 'defined') | selectattr('create') }}"
+          loop_control:
+            label: "{{ item.path }}"
 
         - name: services | NFS exports
           ansible.builtin.template:
