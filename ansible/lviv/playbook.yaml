@@ -611,8 +611,9 @@
           loop:
             - name: 1pw_token
               content: "{{ doco_1pw_sa_token }}"
-            - name: api_secret
-              content: "{{ doco_api_secret }}"
+            # doco-cd >= 0.139: API_KEYS_FILE is a YAML list; the old secret keeps full access
+            - name: api_keys
+              content: "{{ [{'key': doco_api_secret, 'role': 'full'}] | to_nice_yaml }}"
             - name: webhook_secret
               content: "{{ doco_webhook_secret }}"
           register: dococd_secrets

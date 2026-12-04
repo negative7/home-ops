@@ -3,15 +3,15 @@
 secrets:
   1pw_token:
     file: /home/nasadmin/.config/doco-cd/1pw_token
-  api_secret:
-    file: /home/nasadmin/.config/doco-cd/api_secret
+  api_keys:
+    file: /home/nasadmin/.config/doco-cd/api_keys
   webhook_secret:
     file: /home/nasadmin/.config/doco-cd/webhook_secret
 services:
   app:
     container_name: doco-cd
     environment:
-      API_SECRET_FILE: /run/secrets/api_secret
+      API_KEYS_FILE: /run/secrets/api_keys
       DEPLOY_CONFIG_BASE_DIR: ./docker/lviv/
       HTTP_PORT: 8880
       LOG_LEVEL: info
@@ -38,7 +38,7 @@ services:
     restart: unless-stopped
     secrets:
       - 1pw_token
-      - api_secret
+      - api_keys
       - webhook_secret
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
