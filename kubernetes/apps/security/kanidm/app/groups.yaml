@@ -24,3 +24,13 @@ metadata:
 spec:
   kanidmRef:
     name: kanidm
+---
+# Smila site users: scoped into Outline and Forgejo only (their ks.yaml patches)
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: site-smila
+spec:
+  kanidmRef:
+    name: kanidm
+  kanidmName: site_smila

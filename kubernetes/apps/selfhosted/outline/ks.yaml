@@ -20,6 +20,17 @@ spec:
     - name: kanidm
       namespace: security
   interval: 1h
+  # Smila site users (envoy-smila). Patches run before postBuild substitution, so
+  # target by kind only and spell the scopes out
+  patches:
+    - target:
+        kind: KanidmOAuth2Client
+      patch: |
+        - op: add
+          path: /spec/scopeMap/-
+          value:
+            group: site_smila
+            scopes: ["openid", "profile", "email"]
   path: "./kubernetes/apps/selfhosted/outline/app"
   postBuild:
     substitute:

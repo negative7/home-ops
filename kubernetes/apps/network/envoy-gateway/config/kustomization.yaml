@@ -10,6 +10,7 @@ resources:
   - ./misdirected.yaml
   - ./podmonitor.yaml
   - ./servicemonitor.yaml
+  - ./smila.yaml
 configMapGenerator:
   - name: envoy-external-extensions
     files:
