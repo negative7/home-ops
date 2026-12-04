@@ -38,8 +38,9 @@ spec:
           initialDelaySeconds: 10
           timeoutSeconds: 5
     extraArgs:
-      # envoy-smila serves the Smila site only; its DNS is rewritten by that site's AdGuard
-      - --gateway-label-filter=dns.negative7.com/exclude!=true
+      # envoy-smila serves the Smila site only; its DNS is rewritten by that site's AdGuard.
+      # Set-based selector only: this flag rejects "!="
+      - --gateway-label-filter=dns.negative7.com/exclude notin (true)
     triggerLoopOnEvent: true
     policy: sync
     sources:
