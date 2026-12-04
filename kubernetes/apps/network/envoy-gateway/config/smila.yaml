@@ -17,6 +17,16 @@ spec:
     annotations:
       lbipam.cilium.io/ips: 10.2.0.30
   listeners:
+    # Plain HTTP only redirects to HTTPS (the https-redirect route)
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: https-redirect
     - name: outline
       protocol: HTTPS
       port: 443
@@ -103,13 +113,15 @@ spec:
               protocol: TCP
             - port: "19003"
               protocol: TCP
-    # Unprivileged listener ports on the pod: 443 → 10443, 22 → 10022
+    # Unprivileged listener ports on the pod: 80 → 10080, 443 → 10443, 22 → 10022
     - fromCIDR:
         - 192.168.1.0/24
         - 192.168.10.0/24
         - 10.0.1.0/24
       toPorts:
         - ports:
+            - port: "10080"
+              protocol: TCP
             - port: "10443"
               protocol: TCP
             - port: "10443"

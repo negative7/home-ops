@@ -18,6 +18,9 @@ spec:
     - name: envoy-external
       namespace: network
       sectionName: http-proxy
+    - name: envoy-smila
+      namespace: network
+      sectionName: http
   rules:
     - filters:
         - type: RequestRedirect
