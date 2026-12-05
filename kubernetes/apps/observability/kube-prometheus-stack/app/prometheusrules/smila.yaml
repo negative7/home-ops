@@ -29,6 +29,23 @@ spec:
           for: 2m
           labels:
             severity: critical
+        # smartbastard's Back-UPS RS 1500MS gave ~350-390 s at <10% load in Dec 2026, so the battery may be aging
+        - alert: SmilaUpsLowRuntime
+          annotations:
+            summary: UPS {{$labels.ups}} at the smila site estimates only {{ $value | humanizeDuration }} of battery runtime
+          expr: |
+            network_ups_tools_battery_runtime{site="smila"} < 300
+          for: 30m
+          labels:
+            severity: warning
+        - alert: SmilaUpsReplaceBattery
+          annotations:
+            summary: UPS {{$labels.ups}} at the smila site reports that its battery needs replacing
+          expr: |
+            network_ups_tools_ups_status{site="smila",flag="RB"} == 1
+          for: 1h
+          labels:
+            severity: warning
     - name: smila-kopia.rules
       rules:
         # smila_kopia_* metrics come from smartbastard's node-exporter textfile collector
