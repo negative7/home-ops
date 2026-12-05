@@ -26,8 +26,17 @@ spec:
           annotations:
             summary: Node {{$labels.instance}} has installed updates that need a reboot.
           expr: |
-            node_reboot_required == 1
+            node_reboot_required{instance!="smartbastard"} == 1
           for: 24h
+          labels:
+            severity: warning
+        # smila's smartbastard is rebooted by hand, so give it a week
+        - alert: SmilaNodeRebootRequired
+          annotations:
+            summary: Node {{$labels.instance}} has needed a reboot for over 7 days.
+          expr: |
+            node_reboot_required{instance="smartbastard"} == 1
+          for: 7d
           labels:
             severity: warning
         # kyiv only (prometheus-node-exporter-collectors' apt timer): unattended-upgrades clears

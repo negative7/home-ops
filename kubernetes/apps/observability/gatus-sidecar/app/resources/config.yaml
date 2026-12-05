@@ -36,6 +36,67 @@ endpoints:
     conditions:
       - "[CONNECTED] == true"
 
+  - name: smila | Home Assistant
+    group: smila
+    url: http://192.168.10.5:8123
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+
+  - name: smila | Zigbee2MQTT
+    group: smila
+    url: http://192.168.10.5:9067
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+
+  - name: smila | Scrypted
+    group: smila
+    url: https://192.168.10.5:10443
+    interval: 1m
+    client:
+      insecure: true
+    conditions:
+      - "[CONNECTED] == true"
+
+  - name: smila | ESPHome
+    group: smila
+    url: http://192.168.10.5:6052
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+
+  - name: smila | Spoolman
+    group: smila
+    url: http://192.168.10.5:7912/api/v1/health
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+
+  - name: smila | Mosquitto
+    group: smila
+    url: tcp://192.168.10.5:1883
+    interval: 1m
+    conditions:
+      - "[CONNECTED] == true"
+
+  - name: smila | AdGuard DNS
+    group: smila
+    url: 192.168.5.3:53
+    interval: 1m
+    dns:
+      query-type: A
+      query-name: example.com
+    conditions:
+      - "[DNS_RCODE] == NOERROR"
+
+  - name: smila | UDM ping
+    group: smila
+    url: icmp://192.168.1.1
+    interval: 1m
+    conditions:
+      - "[CONNECTED] == true"
+
 metrics: true
 
 storage:

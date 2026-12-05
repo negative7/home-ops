@@ -1,0 +1,50 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: smila-rules
+  labels:
+    prometheus: k8s
+    role: alert-rules
+spec:
+  groups:
+    - name: smila.rules
+      rules:
+        # Disk space, SMART and node alerts come from the default node-exporter and smartctl-exporter
+        # rules, which match smartbastard through its job label
+        - alert: SmilaHostDown
+          annotations:
+            summary: smartbastard (smila site) is not answering node-exporter scrapes; check the Site Magic tunnel and the host
+          expr: |
+            up{job="node-exporter",instance="smartbastard"} == 0
+          for: 10m
+          labels:
+            severity: critical
+        - alert: SmilaUpsOnBattery
+          annotations:
+            summary: UPS {{$labels.ups}} at the smila site is running on battery
+          expr: |
+            network_ups_tools_ups_status{site="smila",flag="OB"} == 1
+          for: 2m
+          labels:
+            severity: critical
+    - name: smila-kopia.rules
+      rules:
+        # smila_kopia_* metrics come from smartbastard's node-exporter textfile collector
+        - alert: SmilaKopiaBackupFailed
+          annotations:
+            summary: The last Kopia backup of {{$labels.source}} on smartbastard failed
+          expr: |
+            smila_kopia_last_run_success == 0
+          for: 15m
+          labels:
+            severity: warning
+        - alert: SmilaKopiaBackupStale
+          annotations:
+            summary: No successful Kopia backup of {{$labels.source}} on smartbastard for {{ $value | humanizeDuration }}
+          expr: |
+            time() - smila_kopia_last_success_timestamp_seconds > 36 * 3600
+          for: 1h
+          labels:
+            severity: warning
