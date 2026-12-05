@@ -31,7 +31,7 @@ spec:
           app:
             image:
               repository: docker.io/vmhomelabde/printbuddy
-              tag: v0.2.5.5@sha256:71422c7fe546edff3fe527f5b0c5713c9f3da469a01a8ddcfdfc9e7ce2516daa
+              tag: v0.2.5.6@sha256:ca627e62bc78dd223e957515edd584fe4c4021f7f241ef276dc86ad268cc60ea
             env:
               TZ: America/New_York
               PORT: &httpPort 8000
@@ -80,7 +80,7 @@ spec:
           orca-slicer:
             image:
               repository: docker.io/vmhomelabde/printbuddy-orca-slicer-api
-              tag: v0.2.5.5@sha256:feac277a2dc349cb4449947df151b607d9eb2b2b3afdb4297668677ac7f3ab7d
+              tag: v0.2.5.6@sha256:feac277a2dc349cb4449947df151b607d9eb2b2b3afdb4297668677ac7f3ab7d
             env:
               # 3000/3002 belong to PrintBuddy's virtual printers.
               PORT: &slicerPort 3003
