@@ -55,6 +55,8 @@ spec:
                 }
                 # Kopia already encrypts the repo; kept plain so Kopia can connect to B2 directly in a disaster
                 guarded_sync garage:kopiur "b2:${B2_BUCKET}/kopiur" || rc=1
+                # Smila site's Kopia repo (smartbastard /apps); also Kopia-encrypted
+                guarded_sync garage:smila "b2:${B2_BUCKET}/smila" || rc=1
                 guarded_sync garage:cnpg-backups b2crypt:cnpg-backups || rc=1
                 guarded_sync garage:sergiy-pc b2crypt:sergiy-pc || rc=1
                 guarded_sync garage:kanidm b2crypt:kanidm || rc=1
