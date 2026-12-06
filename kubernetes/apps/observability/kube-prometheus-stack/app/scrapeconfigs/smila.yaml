@@ -56,26 +56,3 @@ spec:
     - action: replace
       targetLabel: job
       replacement: nut-exporter
----
-# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/monitoring.coreos.com/scrapeconfig_v1alpha1.json
-apiVersion: monitoring.coreos.com/v1alpha1
-kind: ScrapeConfig
-metadata:
-  name: smila-nut-exporter-nutpi
-spec:
-  # smila site's Docker host (smartbastard), reachable over UniFi Site Magic
-  staticConfigs:
-    - targets:
-        - 192.168.10.5:9199
-      labels:
-        instance: smartbastard
-        site: smila
-        ups: nutpi
-  metricsPath: /ups_metrics
-  params:
-    server:
-      - 192.168.1.137
-  relabelings:
-    - action: replace
-      targetLabel: job
-      replacement: nut-exporter
