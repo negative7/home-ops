@@ -35,7 +35,7 @@ spec:
             image:
               # Upstream + CloakBrowser plugin, built from containers/changedetection
               repository: git.negative7.com/negative7/changedetection
-              tag: 0.71.1@sha256:6f9493c5bc81a142c8699c66954851be1ee589a401898aafc34d2c85cb548f9e
+              tag: 0.71.1@sha256:6dcb5f74e70c046d7d3957e65cc2566ab19b4b77975b2a45fd311c060bbad55b
             env:
               TZ: America/New_York
               PORT: &port 5000
