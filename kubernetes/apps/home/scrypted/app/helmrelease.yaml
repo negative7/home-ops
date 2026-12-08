@@ -43,7 +43,7 @@ spec:
           app:
             image:
               repository: ghcr.io/koush/scrypted
-              tag: v0.148.16-noble-intel@sha256:09ccc7a39ad4e07492ee58aa9ccfe6676ff5601a8dd711b7bf696d40a493e16a
+              tag: v0.151.0-noble-intel@sha256:a11920284c6a422a0bdd2544c993f20e1a3545f0bea0df1c42fc8dcc0dae7b2f
             env:
               TZ: America/New_York
             probes:
