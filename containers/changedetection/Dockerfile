@@ -2,7 +2,7 @@
 # The plugin launches Chromium inside this container (it cannot use the sockpuppetbrowser
 # sidecar), so the image needs Chromium's system libraries. The CloakBrowser binary itself is
 # closed source and is downloaded at runtime into CLOAKBROWSER_CACHE_DIR, not baked in here.
-FROM ghcr.io/dgtlmoon/changedetection.io:0.71.1@sha256:abac7e59b7dd891e25b4f9aba264335fc382c4bfd0fea57c33b0aca336784351
+FROM ghcr.io/dgtlmoon/changedetection.io:0.71.2@sha256:23357234e071a2a436d5e52d2b38687d29bedb724cc2376e36ab3777e524db67
 
 # renovate: datasource=pypi depName=changedetection.io-cloak-browser
 ARG CLOAK_PLUGIN_VERSION=0.1.1
