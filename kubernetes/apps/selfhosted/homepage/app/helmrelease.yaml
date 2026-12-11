@@ -76,10 +76,6 @@ spec:
                     - icon: forgejo.png
                       href: https://git.negative7.com
                       description: Git Server
-                - Kritika:
-                    - icon: mdi-source-pull
-                      href: https://kritika.negative7.com
-                      description: PR Reviews
                 - Renovate:
                     - icon: renovate.png
                       href: https://renovate.negative7.com
@@ -286,10 +282,6 @@ spec:
                   icon: spoolman.png
                   href: https://spoolman.negative7.com
                   description: Filament Manager
-              - PrintBuddy:
-                  icon: mdi-printer-3d-nozzle
-                  href: https://printbuddy.negative7.com
-                  description: 3D Printer Dashboard
               - Paperless:
                   icon: paperless-ngx.png
                   href: https://paperless.negative7.com
@@ -302,24 +294,8 @@ spec:
                   icon: mdi-email-search
                   href: https://bichon.negative7.com
                   description: IMAP Archive
-              - Miniflux:
-                  icon: miniflux.png
-                  href: https://miniflux.negative7.com
-                  description: RSS Reader
-                  widget:
-                    type: miniflux
-                    url: http://miniflux.selfhosted.svc.cluster.local:8080
-                    key: '{{ "{{" }}HOMEPAGE_VAR_MINIFLUX_KEY{{ "}}" }}'
-              - changedetection.io:
-                  icon: changedetection.png
-                  href: https://changedetection.negative7.com
-                  description: Price & Page Watcher
 
             - AI:
-              - Hermes:
-                  icon: hermes-agent.png
-                  href: https://hermes.negative7.com
-                  description: AI Agent
               - LiteLLM:
                   icon: litellm.png
                   href: https://litellm.negative7.com
@@ -328,10 +304,6 @@ spec:
                   icon: mdi-brain
                   href: https://memini.negative7.com
                   description: Agent Memory
-              - SearXNG:
-                  icon: searxng.png
-                  href: https://searxng.negative7.com
-                  description: Metasearch
 
             - System:
               - Kanidm:
