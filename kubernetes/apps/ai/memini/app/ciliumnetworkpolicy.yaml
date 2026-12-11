@@ -1,8 +1,8 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
 # memini. The block-all egress label (pod label) denies everything but DNS (clusterwide) and the
-# LiteLLM gateway below. Ingress: envoy-internal (UI :8081, API/MCP :8080), the hermes agent
-# (MCP/API :8080) and Prometheus (metrics :9090). No API key, so these are the only callers.
+# LiteLLM gateway below. Ingress: envoy-internal (UI :8081, API/MCP :8080) and
+# Prometheus (metrics :9090). No API key, so these are the only callers.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -21,14 +21,6 @@ spec:
             - port: "8080"
               protocol: TCP
             - port: "8081"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: ai
-            app.kubernetes.io/name: hermes
-      toPorts:
-        - ports:
-            - port: "8080"
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
