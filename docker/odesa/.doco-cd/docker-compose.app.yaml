@@ -23,6 +23,10 @@ services:
           interval: 3600
       SECRET_PROVIDER: 1password
       SECRET_PROVIDER_ACCESS_TOKEN_FILE: /run/secrets/1pw_token
+      # Every stack re-reads all external_secrets on each job; cache so one job costs one read
+      # per secret instead of one per stack (1Password limit: 1000 reads/hour, account-wide)
+      SECRET_PROVIDER_CACHE_ENABLED: "true"
+      SECRET_PROVIDER_CACHE_TTL: 10m
       TZ: America/New_York
       WEBHOOK_SECRET_FILE: /run/secrets/webhook_secret
     healthcheck:
