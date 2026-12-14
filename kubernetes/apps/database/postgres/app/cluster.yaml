@@ -69,7 +69,7 @@ spec:
     extensions:
       - name: pgvector
         image:
-          reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie@sha256:39a59830564bfc50a7ef861f26dd98aa8e996f85e049518262d17af4fdc48846
+          reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie@sha256:15b5b18ae018529f6b68045affa6cbeb36bbda63079451a215e51b3ae85b64a7
       - name: vchord
         image:
           reference: ghcr.io/tensorchord/vchord-scratch:pg18-v1.1.1@sha256:bdea43bed2a414e21bbf71767bf6f0739747ac480b267b51772dc214ac28dcb3
@@ -79,12 +79,12 @@ spec:
           - /usr/share/postgresql/18/
       - name: postgis
         image:
-          reference: ghcr.io/cloudnative-pg/postgis-extension:3.7.0-18-trixie@sha256:32f7d268f7b057519c48e707f9b79cf7346407dab2441f217e14ef364ea8bec8
+          reference: ghcr.io/cloudnative-pg/postgis-extension:3.7.0-18-trixie@sha256:7d3f9c61d186f44a0a10707ca3f6b40b6bd191537862feac2653d75aeb69c597
         ld_library_path:
           - system
       - name: timescaledb-oss
         image:
-          reference: ghcr.io/cloudnative-pg/timescaledb-oss:2.32.0-18-trixie@sha256:64302bae021942a5a54e75c4a578b6535b7c2f7b1d86524cb3ec031094a21e3d
+          reference: ghcr.io/cloudnative-pg/timescaledb-oss:2.32.0-18-trixie@sha256:4d396d2d87d9bc368d38251a3805bad8923be4aa8d046877f40d6a1d33e79bec
 
   monitoring:
     enablePodMonitor: true
