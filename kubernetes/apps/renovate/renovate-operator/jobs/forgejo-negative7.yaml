@@ -12,6 +12,9 @@ spec:
     - name: RENOVATE_ALLOWED_COMMANDS
       value: |-
         ["pnpm run bundle"]
+    # Builds the ghcr.io host rule from RENOVATE_DOCKER_GHCR_IO_* in renovate-secret
+    - name: RENOVATE_DETECT_HOST_RULES_FROM_ENV
+      value: "true"
     - name: RENOVATE_HOST_RULES
       value: |-
         [{"matchHost": "git.negative7.com", "allowInternal": true}]
