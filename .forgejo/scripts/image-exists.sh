@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016 # jq programs are single-quoted on purpose
-# Fail when a PR introduces a container image that its registry doesn't have: a tag a chart's
+# Blocking step of the Image Scan workflow. Fail when a PR introduces a container image that its registry doesn't have: a tag a chart's
 # appVersion points at before the mirror publishes it (1Password Connect 1.8.5 on ghcr.io,
 # 2026-12-16), a typo, or a digest that doesn't belong to the repository.
 # Only "the registry says it doesn't exist" fails the check; rate limits and network errors warn.
