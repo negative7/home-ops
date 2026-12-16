@@ -24,4 +24,14 @@
       extractVersionTemplate: "^(?<version>\\d+\\.\\d+\\.\\d+)$",
     },
   ],
+  packageRules: [
+    {
+      // Pairs with the 1password/op custom manager above; kept in this file so repos that extend it (smila) get both
+      description: "1Password CLI is closed-source and has no GitHub releases for Renovate to resolve",
+      matchManagers: ["mise"],
+      matchDepNames: ["1password-cli"],
+      matchPackageNames: ["1password/cli"],
+      enabled: false,
+    },
+  ],
 }
