@@ -40,3 +40,12 @@ jobs:
           BASE_REF: ${{ forgejo.base_ref }}
           BASE_SHA: ${{ forgejo.event.pull_request.base.sha }}
         run: .forgejo/scripts/image-exists.sh
+
+      # Only acts on PRs that change the tuppr Talos or Kubernetes upgrade manifests
+      - name: Check Talos supports the Kubernetes version
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          BASE_REF: ${{ forgejo.base_ref }}
+          BASE_SHA: ${{ forgejo.event.pull_request.base.sha }}
+        run: .forgejo/scripts/talos-k8s-compat.sh
