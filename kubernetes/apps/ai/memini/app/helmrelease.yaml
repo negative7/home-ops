@@ -16,7 +16,7 @@ spec:
           reloader.stakater.com/auto: "true"
         pod:
           labels:
-            # Egress is limited to DNS + litellm (ciliumnetworkpolicy.yaml)
+            # Egress is limited to DNS + litellm + envoy-internal (ciliumnetworkpolicy.yaml)
             egress.policy.home.arpa/block-all: "true"
             # Passes litellm's ingress policy
             egress.policy.home.arpa/litellm: "true"
@@ -25,7 +25,9 @@ spec:
             image:
               repository: ghcr.io/eleboucher/memini
             env:
-              MEMINI_EMBED_BASE_URL: http://litellm.ai.svc.cluster.local:4000/v1
+              # openai-go v4 (memini v0.7.46) refuses to send an API key over plain HTTP, so go through
+              # LiteLLM's HTTPS route on envoy-internal instead of the cluster-internal Service
+              MEMINI_EMBED_BASE_URL: https://litellm.negative7.com/v1
               MEMINI_EMBED_MODEL: openrouter/text-embedding-3-small
               # text-embedding-3-small; must match the model (chart default, set explicitly)
               MEMINI_EMBED_DIMS: "1536"
