@@ -100,3 +100,6 @@ spec:
           - path: /config/settings.yml
             subPath: settings.yml
             readOnly: true
+      # 9.1 keeps a SQLite database; with a read-only root its migrations fail with "disk I/O error" without a writable /tmp
+      tmp:
+        type: emptyDir
