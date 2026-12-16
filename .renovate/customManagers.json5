@@ -3,17 +3,6 @@
   customManagers: [
     {
       customType: "regex",
-      description: "Process GitHub release download URLs",
-      managerFilePatterns: [
-        "/^kubernetes/.+\\.yaml(?:\\.j2)?$/"
-      ],
-      matchStrings: [
-        "https://github\\.com/(?<depName>[\\w.-]+/[\\w.-]+)/releases/download/(?<currentValue>[^/\\s]+)/",
-      ],
-      datasourceTemplate: "github-releases",
-    },
-    {
-      customType: "regex",
       description: "Process @actual-app/api version pinned in the Actual bank-sync CronJob's runtime npm install",
       managerFilePatterns: [
         "/^kubernetes\\/apps\\/selfhosted\\/actual\\/.+\\.ya?ml$/"

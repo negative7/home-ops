@@ -11,17 +11,6 @@
       minimumGroupSize: 2,
     },
     {
-      description: "1Password Connect group",
-      groupName: "1Password Connect",
-      matchDatasources: ["docker"],
-      // Not the bare pattern: it also caught 1password/op (the mise CLI), which then sat alone below minimumGroupSize
-      matchPackageNames: ["/1password\\/connect/"],
-      group: {
-        commitMessageTopic: "{{{groupName}}} group",
-      },
-      minimumGroupSize: 2,
-    },
-    {
       description: "Flux Operator group",
       groupName: "Flux Operator",
       matchDatasources: ["docker"],
@@ -59,16 +48,6 @@
       groupName: "securo",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/securo-finance/securo-backend", "ghcr.io/securo-finance/securo-frontend"],
-      group: {
-        commitMessageTopic: "{{{groupName}}} group",
-      },
-      minimumGroupSize: 2,
-    },
-    {
-      description: "Intel Device Plugins Group",
-      groupName: "intel-device-plugins",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["/intel-device-plugins-operator/", "/intel-device-plugins-gpu/"],
       group: {
         commitMessageTopic: "{{{groupName}}} group",
       },

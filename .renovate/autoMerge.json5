@@ -60,7 +60,6 @@
         "ghcr.io/cloudnative-pg/postgresql",
         "ghcr.io/emberstack/helm-charts/reflector",
         "ghcr.io/mogenius/helm-charts/renovate-operator",
-        "ghcr.io/jdx/mise",
         "ghcr.io/atuinsh/atuin",
         "ghcr.io/home-operations/sonarr",
         "ghcr.io/home-operations/radarr",
@@ -85,10 +84,10 @@
       automergeType: "branch",
     },
     {
-      // The three extension images ship together for each Postgres release; one PR, once a week
+      // The two extension images ship together for each Postgres release; one PR, once a week
       description: "Group and auto-merge CNPG extension images weekly",
       matchDatasources: ["docker"],
-      matchPackageNames: ["/cloudnative-pg\\/(timescaledb-oss|postgis-extension|pgvector)/"],
+      matchPackageNames: ["/cloudnative-pg\\/(timescaledb-oss|postgis-extension)/"],
       matchUpdateTypes: ["digest", "minor", "patch"],
       groupName: "cnpg extension images",
       automerge: true,
