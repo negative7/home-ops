@@ -2,15 +2,12 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 name: Image Scan
 
+# No paths filter: "Image Scan / trivy" is a required status check on main, so it has to report on
+# every PR. The scripts exit early when kubernetes/ and docker/ are untouched.
 on:
   pull_request:
     branches:
       - main
-    paths:
-      - kubernetes/**
-      - docker/**
-      - .forgejo/scripts/image-scan.sh
-      - .forgejo/workflows/image-scan.yaml
 
 concurrency:
   group: ${{ forgejo.ref }}-${{ forgejo.workflow }}
@@ -35,18 +32,35 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # Informational for now: a download, scan or API error must not fail the check and block
-      # Renovate automerge. Remove continue-on-error from both steps when enabling GATE.
       # The action only saves its cache when it runs the install itself, so install here
       # (GitHub downloads are ~350 kB/s per connection from home).
       - name: Setup mise
-        continue-on-error: true
         uses: https://github.com/jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           cache: true
-          install_args: github:home-operations/flate aqua:aquasecurity/trivy aqua:jqlang/jq
+          install_args: github:home-operations/flate aqua:aquasecurity/trivy aqua:google/go-containerregistry aqua:jqlang/jq
 
+      # Blocking: an image the PR introduces must exist in its registry
+      - name: Check new images exist
+        shell: bash
+        env:
+          BASE_REF: ${{ forgejo.base_ref }}
+          BASE_SHA: ${{ forgejo.event.pull_request.base.sha }}
+        run: .forgejo/scripts/image-exists.sh
+
+      # Blocking, only on PRs that change the tuppr Talos or Kubernetes upgrade manifests
+      - name: Check Talos supports the Kubernetes version
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          BASE_REF: ${{ forgejo.base_ref }}
+          BASE_SHA: ${{ forgejo.event.pull_request.base.sha }}
+        run: .forgejo/scripts/talos-k8s-compat.sh
+
+      # Informational: a scan or API error must not fail the check and block Renovate automerge.
+      # Remove continue-on-error when enabling GATE.
       - name: Scan changed images
+        if: ${{ !cancelled() }}
         continue-on-error: true
         shell: bash
         env:

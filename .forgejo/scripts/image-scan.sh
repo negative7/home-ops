@@ -23,6 +23,10 @@ trap 'rm -rf "$WORK"' EXIT
 
 # Diff against the merge-base so a branch that is behind main doesn't report main's newer images as removed
 base="$(git merge-base "$BASE_SHA" HEAD)"
+if [[ -z "$(git diff --name-only "$base" HEAD -- kubernetes docker)" ]]; then
+  echo "No kubernetes/ or docker/ changes."
+  exit 0
+fi
 "$FLATE" diff images -p ./kubernetes/flux/cluster --base "$base" -o json >"$WORK/flate-new.json"
 "$FLATE" diff images -p ./kubernetes/flux/cluster --base "$base" --include-removed -o json >"$WORK/flate-all.json"
 
