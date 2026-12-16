@@ -9,6 +9,12 @@ spec:
     kind: OCIRepository
     name: *app
   interval: 1h
+  # Chart 0.13.4's values.schema.json $refs the bjw-s common schema on raw.githubusercontent.com;
+  # Helm 4.3.3 (GHSA-93vf-7wpc-3qjq) refuses remote $refs. Drop once immich-app/immich-charts#428 ships.
+  install:
+    disableSchemaValidation: true
+  upgrade:
+    disableSchemaValidation: true
   values:
     controllers:
       main:
