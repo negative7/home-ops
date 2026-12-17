@@ -13,7 +13,7 @@ spec:
     name: actual-budget-mcp-secret
     key: ACTUAL_HTTP_TOKEN
   workload:
-    image: ghcr.io/henfrydls/actual-budget-mcp:0.12.0@sha256:2980b9c7dea4fa9ae436504acff2434ae79777e721d0ade4eeeaed6aeff65d7b
+    image: ghcr.io/henfrydls/actual-budget-mcp:0.12.1@sha256:60a0582454a21d7b83fd25ad341252e05fceed53870a4ed3d7dca611cdbb0419
     automountServiceAccountToken: false
     env:
       - name: ACTUAL_SERVER_URL
