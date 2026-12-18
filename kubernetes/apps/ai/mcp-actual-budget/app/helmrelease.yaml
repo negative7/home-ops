@@ -32,7 +32,7 @@ spec:
           mcp:
             image:
               repository: ghcr.io/henfrydls/actual-budget-mcp
-              tag: 0.12.0@sha256:2980b9c7dea4fa9ae436504acff2434ae79777e721d0ade4eeeaed6aeff65d7b
+              tag: 0.12.1@sha256:60a0582454a21d7b83fd25ad341252e05fceed53870a4ed3d7dca611cdbb0419
             envFrom:
               - secretRef:
                   name: mcp-actual-budget-secret
