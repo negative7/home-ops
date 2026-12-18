@@ -30,7 +30,7 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
-            app.kubernetes.io/name: actual-budget-mcp
+            app.kubernetes.io/name: mcp-actual-budget
       toPorts:
         - ports:
             - port: "5006"
