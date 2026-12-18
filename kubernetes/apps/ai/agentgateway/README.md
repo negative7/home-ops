@@ -14,25 +14,26 @@ aliases such as `opencode-go/kimi-k3` to upstream model IDs. Other models
 ChatGPT/OpenAI models were deliberately dropped; the remaining OpenRouter
 chat model is retained.
 
-## 1Password items to create before merging
+## 1Password items
 
 All items live in the `home-cluster` vault and use the ClusterSecretStore
-`onepassword-connect`. Every item below has a `credential` property unless
-stated otherwise:
+`onepassword-connect`. Gateway keys are consolidated into two LOGIN items
+with concealed custom fields:
 
-- `Agent Gateway - CLIProxyAPI` — key agentgateway sends to cliproxyapi;
-  also the value cliproxyapi accepts in `access.api-keys`.
-- `Agent Gateway - Memini` — memini gateway key (also mounted as `key`).
-- `Agent Gateway - Securo` — Securo gateway key (also mounted as `key`).
-- `Agent Gateway - Workstation` — Claude Code / Codex; copy the value
-  into the local client config.
-- `Agent Gateway - Claude Desktop` — copy the value into the local config.
-- `opencode` — property `api_key`; OpenCode Go subscription key.
+- `agentgateway`
+  - `cliproxyapi` — key agentgateway sends to cliproxyapi; also the value
+    cliproxyapi accepts in `access.api-keys`.
+  - `memini` — memini gateway key (also mounted as `key`).
+  - `securo` — Securo gateway key (also mounted as `key`).
+  - `workstation` — Claude Code / Codex; copy the value into the local
+    client config.
+  - `claude_desktop` — copy the value into the local client config.
+- `cliproxyapi`
+  - `management_key` — CLIProxyAPI management UI key (`secret-key`).
 
-Existing items are reused for upstream credentials: `litellm`
-(`NEURALWATT_API_KEY`, `OPENROUTER_API_KEY`), `context7`, `actual`,
-`home-assistant`, `securo`, `unifi_controller`. The `litellm` item is kept
-for the Neuralwatt and OpenRouter keys.
+Provider secrets stay in their own items: `opencode` (`api_key` for OpenCode
+Go), `litellm` (`NEURALWATT_API_KEY`, `OPENROUTER_API_KEY`), `context7`,
+`actual`, `home-assistant`, `securo` and `unifi_controller`.
 
 ## OpenCode Go model IDs
 
