@@ -26,3 +26,9 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # Same-node Service VIP replies count as new egress on Cilium 1.20; allow
+    # responses back to the agentgateway data plane.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            gateway.networking.k8s.io/gateway-name: agentgateway

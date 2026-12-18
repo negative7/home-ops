@@ -84,4 +84,4 @@ spec:
         ports:
           http:
             port: 8317
-            targetPort: http
+            targetPort: 8317

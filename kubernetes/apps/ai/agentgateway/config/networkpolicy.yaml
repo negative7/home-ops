@@ -50,6 +50,13 @@ spec:
               protocol: TCP
             - port: "80"
               protocol: TCP
+    # Workstation llama-swap (local models); world policy above only allows 80/443
+    - toCIDR:
+        - 10.0.1.104/32
+      toPorts:
+        - ports:
+            - port: "12434"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
