@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
-# memini. The block-all egress label (pod label) denies everything but DNS (clusterwide), the
-# agentgateway data plane and envoy-internal (llm.negative7.com, for HTTPS embeddings) below. Ingress: envoy-internal (UI :8081, API/MCP :8080) and
+# memini. The block-all egress label (pod label) denies everything but DNS (clusterwide) and
+# HTTPS to OpenRouter (embeddings/rerank) below. Ingress: envoy-internal (UI :8081, API/MCP :8080) and
 # Prometheus (metrics :9090). No API key, so these are the only callers.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -30,22 +30,10 @@ spec:
         - ports:
             - port: "9090"
               protocol: TCP
-    # Same-node Service VIP replies count as new ingress on Cilium 1.20
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: ai
-            gateway.networking.k8s.io/gateway-name: agentgateway
   egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: ai
-            gateway.networking.k8s.io/gateway-name: agentgateway
+    - toEntities:
+        - world
       toPorts:
         - ports:
-            - port: "8080"
+            - port: "443"
               protocol: TCP
-    - # llm.negative7.com is routed through envoy-internal (hairpinned in-cluster)
-      toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: network
-            gateway.networking.k8s.io/gateway-name: envoy-internal

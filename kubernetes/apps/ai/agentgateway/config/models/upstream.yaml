@@ -47,68 +47,6 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
-  name: openrouter-text-embedding-3-small
-spec:
-  baseURL: https://openrouter.ai/api/v1
-  match:
-    model: openrouter/text-embedding-3-small
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: agentgateway-llm
-      sectionName: models
-  policies:
-    auth:
-      secretRef:
-        name: agentgateway-openrouter
-    transformations:
-      - expression: '"openai/text-embedding-3-small"'
-        field: model
-  provider: OpenAI
----
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayModel
-metadata:
-  name: openrouter-mongodb-rerank-3-lite
-spec:
-  match:
-    model: mongodb/rerank-3-lite
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: agentgateway-llm
-      sectionName: models
-  policies:
-    auth:
-      secretRef:
-        name: agentgateway-openrouter
-  provider: Openrouter
----
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayModel
-metadata:
-  name: openrouter-voyage-code-4
-spec:
-  baseURL: https://openrouter.ai/api/v1
-  match:
-    model: openrouter/voyage-code-4
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: agentgateway-llm
-      sectionName: models
-  policies:
-    auth:
-      secretRef:
-        name: agentgateway-openrouter
-    transformations:
-      - expression: '"voyageai/voyage-code-4"'
-        field: model
-  provider: OpenAI
----
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayModel
-metadata:
   name: workstation-gemma4-12b
 spec:
   baseURL: http://10.0.1.104:12434/v1

@@ -11,8 +11,8 @@ streamable HTTP). `llm.negative7.com` is an HTTPS HTTPRoute on
 aliases such as `opencode-go/kimi-k3` to upstream model IDs. Other models
 (Neuralwatt, OpenRouter, the workstation llama-swap models) are defined as
 `AgentgatewayModel` resources in `config/models/upstream.yaml`.
-ChatGPT/OpenAI models were deliberately dropped; the OpenRouter embedding and
-rerank models for memini are retained.
+ChatGPT/OpenAI models were deliberately dropped; the remaining OpenRouter
+chat model is retained.
 
 ## 1Password items to create before merging
 
