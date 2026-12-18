@@ -6,7 +6,7 @@ metadata:
 spec:
   mcp:
     targets:
-      - name: home_assistant
+      - name: home-assistant
         static:
           host: mcp-home-assistant.ai.svc.cluster.local
           path: /mcp
