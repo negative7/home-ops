@@ -6,7 +6,7 @@ metadata:
 spec:
   mcp:
     targets:
-      - name: unifi_network
+      - name: unifi-network
         static:
           host: mcp-unifi-network.ai.svc.cluster.local
           path: /mcp

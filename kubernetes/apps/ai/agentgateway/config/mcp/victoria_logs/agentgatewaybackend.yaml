@@ -6,7 +6,7 @@ metadata:
 spec:
   mcp:
     targets:
-      - name: victoria_logs
+      - name: victoria-logs
         static:
           host: mcp-victoria-logs.ai.svc.cluster.local
           path: /mcp

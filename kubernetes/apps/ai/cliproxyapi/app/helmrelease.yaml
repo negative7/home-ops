@@ -46,7 +46,7 @@ spec:
                 spec:
                   httpGet:
                     path: /healthz
-                    port: http
+                    port: 8317
                   periodSeconds: 15
                   timeoutSeconds: 5
                   failureThreshold: 3

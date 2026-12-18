@@ -6,7 +6,7 @@ metadata:
 spec:
   mcp:
     targets:
-      - name: actual_budget
+      - name: actual-budget
         static:
           host: mcp-actual-budget.ai.svc.cluster.local
           path: /mcp
