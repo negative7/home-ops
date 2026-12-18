@@ -70,6 +70,12 @@ spec:
         globalMounts:
           - path: /etc/cliproxyapi
             readOnly: true
+      # The management panel is downloaded into <config-dir>/static at startup;
+      # the Secret mount above is read-only, so give the app a writable subdir.
+      static:
+        type: emptyDir
+        globalMounts:
+          - path: /etc/cliproxyapi/static
       data:
         type: emptyDir
         globalMounts:
