@@ -1,0 +1,82 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mcp-home-assistant
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: mcp-home-assistant
+  interval: 1h
+  values:
+    controllers:
+      mcp-home-assistant:
+        annotations:
+          reloader.stakater.com/auto: 'true'
+        replicas: 1
+        pod:
+          labels:
+            app.kubernetes.io/name: mcp-home-assistant
+            egress.policy.home.arpa/block-all: 'true'
+          automountServiceAccountToken: false
+          securityContext:
+            fsGroup: 999
+            fsGroupChangePolicy: OnRootMismatch
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 999
+            seccompProfile:
+              type: RuntimeDefault
+        containers:
+          mcp:
+            image:
+              repository: ghcr.io/homeassistant-ai/ha-mcp
+              tag: 9.5.0@sha256:ac52bdc92f4b4c88f5aff85f5e1660860823d3486147f82b6726ea9b9d06cbe6
+            args:
+              - ha-mcp-web
+            resources:
+              requests:
+                cpu: 50m
+                memory: 100Mi
+              limits:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            env:
+              HA_MCP_DISABLE_SETTINGS_UI:
+                value: 'true'
+              HOMEASSISTANT_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: mcp-home-assistant-secret
+                    key: HOMEASSISTANT_TOKEN
+              HOMEASSISTANT_URL:
+                value: http://hass.homelab.internal:8123
+              MCP_PORT:
+                value: '8086'
+              MCP_SECRET_PATH:
+                value: /mcp
+              READ_ONLY_MODE:
+                value: 'true'
+    service:
+      app:
+        controller: mcp-home-assistant
+        ports:
+          http:
+            port: 8086
+            targetPort: 8086
+            protocol: TCP
+    persistence:
+      state:
+        type: emptyDir
+        globalMounts:
+          - path: /home/mcpuser/.ha-mcp
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
