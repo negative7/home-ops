@@ -1,0 +1,230 @@
+# OpenCode Go models are exposed by cliproxyapi (openai-compatibility upstream).
+# The cliproxyapi config maps opencode-go/<id> to the upstream model ID.
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-deepseek-v4-pro
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: opencode-go/deepseek-v4-pro
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-deepseek-v4.1-flash-1214
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: opencode-go/deepseek-v4.1-flash-1214
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-glm-5.4
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: opencode-go/glm-5.4
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-glm-5.3
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: opencode-go/glm-5.3
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-kimi-k3
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: opencode-go/kimi-k3
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-kimi-k3.1-pro
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: opencode-go/kimi-k3.1-pro
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-minimax-m3
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: opencode-go/minimax-m3
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-minimax-m3.1-flash
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: opencode-go/minimax-m3.1-flash
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-qwen3.8-max
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: opencode-go/qwen3.8-max
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-qwen3.7-plus
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: opencode-go/qwen3.7-plus
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-hy4
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: opencode-go/hy4
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-mimo-v2.6-pro
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: opencode-go/mimo-v2.6-pro
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+  provider: OpenAI

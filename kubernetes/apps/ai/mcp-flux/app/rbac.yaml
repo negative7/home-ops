@@ -1,0 +1,32 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mcp-flux
+---
+# Read-only only: binds the kubectl-mcp view roles, no write role (unlike upstream)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: mcp-flux-readonly
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: mcp-kubectl-readonly
+subjects:
+  - kind: ServiceAccount
+    name: mcp-flux
+    namespace: ai
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: mcp-flux-readonly-explicit
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: mcp-kubectl-readonly-explicit
+subjects:
+  - kind: ServiceAccount
+    name: mcp-flux
+    namespace: ai

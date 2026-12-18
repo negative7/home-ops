@@ -6,5 +6,3 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./ocirepository.yaml
   - ./helmrelease.yaml
-  - ./litellmvirtualkey.yaml
-  - ./pushsecret.yaml

@@ -12,7 +12,7 @@ spec:
       namespace: miroir-system
     - name: kopiur
       namespace: system
-    - name: litellm
+    - name: agentgateway-config
       namespace: ai
   interval: 1h
   path: ./kubernetes/apps/ai/memini/app

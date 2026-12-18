@@ -131,14 +131,8 @@ spec:
       memory: 256Mi
     limits:
       memory: 2Gi
-  route:
-    hostnames:
-      - litellm.negative7.com
-    parentRefs:
-      - group: gateway.networking.k8s.io
-        kind: Gateway
-        name: envoy-internal
-        namespace: network
+  # The legacy hostname is served by agentgateway's HTTPRoute during the migration;
+  # the proxy remains reachable cluster-internally on :4000 until it is removed.
   routerSettings:
     cooldown_time: 30
     enable_pre_call_checks: true

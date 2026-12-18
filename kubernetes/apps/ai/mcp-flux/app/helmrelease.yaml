@@ -1,0 +1,67 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mcp-flux
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: mcp-flux
+  interval: 1h
+  values:
+    controllers:
+      mcp-flux:
+        annotations:
+          reloader.stakater.com/auto: 'true'
+        replicas: 1
+        pod:
+          labels:
+            app.kubernetes.io/name: mcp-flux
+            egress.policy.home.arpa/block-all: 'true'
+            egress.policy.home.arpa/kube-api: 'true'
+          automountServiceAccountToken: true
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+        containers:
+          mcp:
+            image:
+              repository: ghcr.io/controlplaneio-fluxcd/flux-operator-mcp
+              tag: v0.65.0@sha256:8e9ffd605058311e89f9e72f88c9f88f7bb2d858535913299a6940ab89f74008
+            args:
+              - serve
+              - --transport=http
+              - --port=8000
+              - --read-only=true
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                cpu: 500m
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            env:
+              RUNTIME_NAMESPACE:
+                valueFrom:
+                  fieldRef:
+                    fieldPath: metadata.namespace
+        serviceAccount:
+          name: mcp-flux
+    service:
+      app:
+        controller: mcp-flux
+        ports:
+          http:
+            port: 8000
+            targetPort: 8000
+            protocol: TCP
