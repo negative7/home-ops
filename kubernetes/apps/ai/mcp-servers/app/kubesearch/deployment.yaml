@@ -1,0 +1,52 @@
+# Converted from the LiteLLMMCPServer workload; standalone so litellm-operator can be removed.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-kubesearch
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mcp-kubesearch
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mcp-kubesearch
+        egress.policy.home.arpa/internet: 'true'
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/perfectra1n/kubesearch-mcp:1.3.0@sha256:4620f09fffb30672b429b9bbffb8a657d34dcee420729598c3f65732a3c89079
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 2Gi

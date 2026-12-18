@@ -1,0 +1,14 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: mcp-victoria-logs
+spec:
+  mcp:
+    targets:
+      - name: victoria_logs
+        static:
+          host: mcp-victoria-logs.ai.svc.cluster.local
+          path: /mcp
+          port: 8081
+          protocol: StreamableHTTP

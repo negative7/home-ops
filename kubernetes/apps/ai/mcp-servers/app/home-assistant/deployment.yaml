@@ -1,0 +1,73 @@
+# Converted from the LiteLLMMCPServer workload; standalone so litellm-operator can be removed.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-home-assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mcp-home-assistant
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mcp-home-assistant
+        egress.policy.home.arpa/block-all: 'true'
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/homeassistant-ai/ha-mcp:9.5.0@sha256:ac52bdc92f4b4c88f5aff85f5e1660860823d3486147f82b6726ea9b9d06cbe6
+          ports:
+            - name: http
+              containerPort: 8086
+              protocol: TCP
+          args:
+            - ha-mcp-web
+          env:
+            - name: HA_MCP_DISABLE_SETTINGS_UI
+              value: 'true'
+            - name: HOMEASSISTANT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-home-assistant-secret
+                  key: HOMEASSISTANT_TOKEN
+            - name: HOMEASSISTANT_URL
+              value: http://hass.homelab.internal:8123
+            - name: MCP_PORT
+              value: '8086'
+            - name: MCP_SECRET_PATH
+              value: /mcp
+            - name: READ_ONLY_MODE
+              value: 'true'
+          resources:
+            requests:
+              cpu: 50m
+              memory: 100Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: state
+              mountPath: /home/mcpuser/.ha-mcp
+            - name: tmp
+              mountPath: /tmp
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 999
+        runAsNonRoot: true
+        runAsUser: 999
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: state
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

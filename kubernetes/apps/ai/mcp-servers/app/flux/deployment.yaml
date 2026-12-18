@@ -1,0 +1,56 @@
+# Converted from the LiteLLMMCPServer workload; standalone so litellm-operator can be removed.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-flux
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mcp-flux
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mcp-flux
+        egress.policy.home.arpa/block-all: 'true'
+        egress.policy.home.arpa/kube-api: 'true'
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/controlplaneio-fluxcd/flux-operator-mcp:v0.65.0@sha256:8e9ffd605058311e89f9e72f88c9f88f7bb2d858535913299a6940ab89f74008
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          args:
+            - serve
+            - --transport=http
+            - --port=8000
+            - --read-only=true
+          env:
+            - name: RUNTIME_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      automountServiceAccountToken: true
+      serviceAccountName: mcp-flux
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault

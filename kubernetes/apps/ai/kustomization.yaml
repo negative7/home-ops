@@ -8,6 +8,9 @@ components:
   - ../../components/kopiur/secret
 resources:
   - ./namespace.yaml
+  - ./agentgateway/ks.yaml
+  - ./cliproxyapi/ks.yaml
   - ./litellm/ks.yaml
   - ./litellm-operator/ks.yaml
+  - ./mcp-servers/ks.yaml
   - ./memini/ks.yaml

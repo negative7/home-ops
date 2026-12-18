@@ -1,0 +1,62 @@
+# Converted from the LiteLLMMCPServer workload; standalone so litellm-operator can be removed.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-kubectl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mcp-kubectl
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mcp-kubectl
+        egress.policy.home.arpa/block-all: 'true'
+        egress.policy.home.arpa/kube-api: 'true'
+    spec:
+      containers:
+        - name: app
+          image: docker.io/rohitghumare64/kubectl-mcp-server:2.0.0@sha256:f1f57aa5d4952f3c49e4d9bb8071a143d0812bdc8253922d51eeca8a2615ea29
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          args:
+            - --transport
+            - streamable-http
+            - --host
+            - 0.0.0.0
+            - --port
+            - '8000'
+            - --read-only
+          env:
+            - name: MCP_ALLOWED_HOSTS
+              value: mcp-kubectl.ai.svc.cluster.local
+            - name: MCP_ALLOW_UNAUTHENTICATED
+              value: 'true'
+            - name: MCP_K8S_PROVIDER
+              value: in-cluster
+            - name: PYTHONUNBUFFERED
+              value: '1'
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      automountServiceAccountToken: true
+      serviceAccountName: mcp-kubectl-readonly
+      securityContext:
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
