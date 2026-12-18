@@ -7,9 +7,9 @@ streamable HTTP). `litellm.negative7.com` is kept as an HTTPRoute alias on
 `envoy-internal` so existing clients keep working.
 
 `cliproxyapi` fronts the OpenCode Go subscription at
-`https://opencode.ai/zen/go/v1`. Its config maps client aliases such as
-`opencode-go/kimi-k3` to upstream model IDs. Other models (Neuralwatt,
-OpenRouter, the workstation llama-swap models) are defined directly as
+`https://opencode.ai/inference/go/openai/v1`. Its config maps client
+aliases such as `opencode-go/kimi-k3` to upstream model IDs. Other models
+(Neuralwatt, OpenRouter, the workstation llama-swap models) are defined as
 `AgentgatewayModel` resources in `config/models/upstream.yaml`.
 ChatGPT/OpenAI models were deliberately dropped; the OpenRouter embedding
 model for memini is retained.
