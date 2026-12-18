@@ -6,8 +6,10 @@ resources:
   - ./networkpolicy.yaml
   - ./agentgatewayparameters.yaml
   - ./gateway.yaml
+  - ./service.yaml
   - ./httproute.yaml
   - ./llm-httproute.yaml
+  - ./ui-httproute.yaml
   - ./mcp-ingress.yaml
   - ./agentgatewaypolicy.yaml
   - ./clients

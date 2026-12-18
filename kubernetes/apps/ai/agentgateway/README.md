@@ -5,6 +5,10 @@ LiteLLM proxy and MCP gateway. It exposes two listeners on the ClusterIP
 Service `agentgateway.ai:8080` (LLM, OpenAI-compatible) and `:8081` (MCP,
 streamable HTTP). `llm.negative7.com` is an HTTPS HTTPRoute on
 `envoy-internal` in front of the LLM listener for clients that require HTTPS.
+The read-only built-in UI is exposed at `https://agentgateway.negative7.com/ui/`
+on `envoy-internal`, gated by Kanidm OIDC (`admins` group); the `agentgateway-ui`
+Service forwards to the proxy admin port `15000` (enabled on `0.0.0.0` via
+`AgentgatewayParameters.spec.rawConfig` and allowed only from `envoy-internal`).
 
 `cliproxyapi` fronts the OpenCode Go subscription at
 `https://opencode.ai/inference/go/openai/v1`. Its config maps client
