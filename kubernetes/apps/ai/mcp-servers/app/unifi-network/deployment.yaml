@@ -17,14 +17,14 @@ spec:
     spec:
       containers:
         - name: app
-          image: ghcr.io/sirkirby/mcp-unifi-network-secret:0.58.0@sha256:b2631358378c10f7c11a04d833257ca160c2dda6607585dbe2ffd9bea9ddb5fc
+          image: ghcr.io/sirkirby/unifi-network-mcp:0.58.0@sha256:b2631358378c10f7c11a04d833257ca160c2dda6607585dbe2ffd9bea9ddb5fc
           ports:
             - name: http
               containerPort: 3000
               protocol: TCP
           env:
             - name: UNIFI_MCP_ALLOWED_HOSTS
-              value: mcp-unifi-network-secret.ai.svc.cluster.local,mcp-unifi-network-secret,localhost,127.0.0.1
+              value: mcp-unifi-network.ai.svc.cluster.local,mcp-unifi-network,localhost,127.0.0.1
             - name: UNIFI_MCP_HOST
               value: 0.0.0.0
             - name: UNIFI_MCP_HTTP_ENABLED
