@@ -298,7 +298,7 @@ spec:
             - AI:
               - AI Gateway:
                   icon: mdi-gateway
-                  href: https://litellm.negative7.com
+                  href: https://llm.negative7.com
                   description: LLM + MCP Gateway
               - Memini:
                   icon: mdi-brain

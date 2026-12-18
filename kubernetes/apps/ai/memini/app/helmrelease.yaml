@@ -24,8 +24,8 @@ spec:
               repository: ghcr.io/eleboucher/memini
             env:
               # openai-go v4 (memini v0.7.46) refuses to send an API key over plain HTTP, so go through
-              # the legacy HTTPS hostname on envoy-internal, now backed by agentgateway
-              MEMINI_EMBED_BASE_URL: https://litellm.negative7.com/v1
+              # the HTTPS hostname on envoy-internal, backed by agentgateway
+              MEMINI_EMBED_BASE_URL: https://llm.negative7.com/v1
               MEMINI_EMBED_MODEL: openrouter/text-embedding-3-small
               # text-embedding-3-small; must match the model (chart default, set explicitly)
               MEMINI_EMBED_DIMS: "1536"
@@ -34,6 +34,15 @@ spec:
               MEMINI_RECALL_EMBED_TIMEOUT: "15s"
               MEMINI_WRITE_EMBED_TIMEOUT: "20s"
               MEMINI_EMBED_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: agentgateway-client-memini
+                    key: key
+              # Direct agentgateway Service: the cross-encoder client is plain Go HTTP and
+              # sends the bearer over HTTP, unlike openai-go used for embeddings above.
+              MEMINI_RERANK: http://agentgateway.ai.svc.cluster.local:8080/v1
+              MEMINI_RERANK_MODEL: mongodb/rerank-3-lite
+              MEMINI_RERANK_API_KEY:
                 valueFrom:
                   secretKeyRef:
                     name: agentgateway-client-memini

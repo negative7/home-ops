@@ -1,17 +1,17 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/httproute_v1.json
-# Keeps the old LiteLLM hostname working for the workstation and Claude Desktop clients; the
-# old HTTPRoute is removed from the LiteLLMProxy CR in the same change.
+# HTTPS front for the agentgateway LLM listener (:8080) on envoy-internal, used by clients
+# that require HTTPS (memini embeddings) and LAN clients (workstation, Claude Desktop).
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: agentgateway-legacy
+  name: agentgateway-llm-ingress
 spec:
   parentRefs:
     - name: envoy-internal
       namespace: network
   hostnames:
-    - litellm.negative7.com
+    - llm.negative7.com
   rules:
     - backendRefs:
         - name: agentgateway

@@ -69,6 +69,24 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
+  name: openrouter-mongodb-rerank-3-lite
+spec:
+  match:
+    model: mongodb/rerank-3-lite
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-openrouter
+  provider: Openrouter
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
   name: openrouter-voyage-code-4
 spec:
   baseURL: https://openrouter.ai/api/v1

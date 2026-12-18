@@ -3,16 +3,16 @@
 `agentgateway` (Gateway API native, controller + CRDs) replaces the
 LiteLLM proxy and MCP gateway. It exposes two listeners on the ClusterIP
 Service `agentgateway.ai:8080` (LLM, OpenAI-compatible) and `:8081` (MCP,
-streamable HTTP). `litellm.negative7.com` is kept as an HTTPRoute alias on
-`envoy-internal` so existing clients keep working.
+streamable HTTP). `llm.negative7.com` is an HTTPS HTTPRoute on
+`envoy-internal` in front of the LLM listener for clients that require HTTPS.
 
 `cliproxyapi` fronts the OpenCode Go subscription at
 `https://opencode.ai/inference/go/openai/v1`. Its config maps client
 aliases such as `opencode-go/kimi-k3` to upstream model IDs. Other models
 (Neuralwatt, OpenRouter, the workstation llama-swap models) are defined as
 `AgentgatewayModel` resources in `config/models/upstream.yaml`.
-ChatGPT/OpenAI models were deliberately dropped; the OpenRouter embedding
-model for memini is retained.
+ChatGPT/OpenAI models were deliberately dropped; the OpenRouter embedding and
+rerank models for memini are retained.
 
 ## 1Password items to create before merging
 
@@ -52,5 +52,5 @@ config and an `AgentgatewayModel` with `match.model: opencode-go/<alias>`.
 OpenCode Go expects a session ID from coding-agent clients (Claude Code,
 Codex, Hermes, Pi). Simple API clients such as memini and Securo's
 assistant may need a session header; verify chat calls after rollout.
-LiteLLM and its operator have been removed; the legacy hostname still
-points at agentgateway.
+LiteLLM and its operator have been removed; the `llm.negative7.com`
+hostname points at agentgateway.

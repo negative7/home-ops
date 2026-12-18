@@ -24,12 +24,12 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
-  name: agentgateway-legacy
+  name: agentgateway-llm-ingress
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      name: agentgateway-legacy
+      name: agentgateway-llm-ingress
   traffic:
     apiKeyAuthentication:
       mode: Strict
