@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
-# CLIProxyAPI is only reachable from the agentgateway data plane. Its only egress is the
-# OpenCode Go endpoint; the internet pod label supplies DNS and world egress.
+# CLIProxyAPI is reachable from the agentgateway data plane and, for the bundled management
+# UI (behind Kanidm OIDC), envoy-internal. Its only world egress is the OpenCode Go endpoint.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -15,6 +15,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
             gateway.networking.k8s.io/gateway-name: agentgateway
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.networking.k8s.io/gateway-name: envoy-internal
       toPorts:
         - ports:
             - port: "8317"
@@ -27,8 +30,11 @@ spec:
             - port: "443"
               protocol: TCP
     # Same-node Service VIP replies count as new egress on Cilium 1.20; allow
-    # responses back to the agentgateway data plane.
+    # responses back to both callers.
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
             gateway.networking.k8s.io/gateway-name: agentgateway
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.networking.k8s.io/gateway-name: envoy-internal
