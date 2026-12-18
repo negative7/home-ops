@@ -26,6 +26,8 @@ spec:
               # Direct OpenRouter (same as onedr0p); memini appends /embeddings and /rerank.
               MEMINI_EMBED_BASE_URL: https://openrouter.ai/api/v1
               MEMINI_EMBED_MODEL: openai/text-embedding-3-small
+              # Existing vectors were labelled with the old agentgateway alias for the same model.
+              MEMINI_EMBED_MODEL_ALIASES: openrouter/text-embedding-3-small
               # text-embedding-3-small; must match the model (chart default, set explicitly)
               MEMINI_EMBED_DIMS: "1536"
               # The 2s/5s defaults cut off occasional otherwise-successful embeds.
