@@ -10,8 +10,6 @@ resources:
   - ./namespace.yaml
   - ./agentgateway/ks.yaml
   - ./cliproxyapi/ks.yaml
-  - ./litellm/ks.yaml
-  - ./litellm-operator/ks.yaml
   - ./mcp-actual-budget/ks.yaml
   - ./mcp-flux/ks.yaml
   - ./mcp-grafana/ks.yaml

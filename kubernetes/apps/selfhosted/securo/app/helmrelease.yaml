@@ -183,7 +183,7 @@ spec:
               limits:
                 memory: 512Mi
             securityContext: *securityContext
-          # Built-in MCP server: the assistant's tools (localhost) and LiteLLM's `securo` MCP server
+          # Built-in MCP server: the assistant's tools (localhost) and agentgateway's `securo` backend
           # (Service port mcp; every call needs a Securo-minted JWT)
           mcp:
             image: *image
