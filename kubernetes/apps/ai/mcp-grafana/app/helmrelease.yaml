@@ -36,7 +36,8 @@ spec:
             args:
               - --transport=streamable-http
               - --address=0.0.0.0:8000
-              - --allowed-hosts=mcp-grafana.ai.svc.cluster.local:8000,mcp-grafana.ai.svc:8000,mcp-grafana:8000,mcp.negative7.com:443,mcp.negative7.com
+              # Host validation is delegated to the trusted agentgateway proxy in front.
+              - --allowed-hosts=*
               - --disable-write
             resources:
               requests:
