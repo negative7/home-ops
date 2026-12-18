@@ -108,3 +108,8 @@ spec:
               protocol: TCP
             - port: "8765"
               protocol: TCP
+    # Same-node Service VIP replies back to envoy-internal (management UI / MCP ingress)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.networking.k8s.io/gateway-name: envoy-internal
