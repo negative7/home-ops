@@ -10,7 +10,7 @@ spec:
       rules:
         # A caller missing from a CNP or an egress label shows up here instead of as a silent breakage.
         # ICMP is excluded: error replies (unreachable, frag-needed) from internet hosts reach pods that have
-        # egress-only policies as reserved:world drops (mailsort-worker, litellm) and are not blocked traffic.
+        # egress-only policies as reserved:world drops (mailsort-worker) and are not blocked traffic.
         # Needs drops in 3 of the last six 5m windows: one-off bursts during restarts (cilium, CNPG) don't fire.
         - alert: CiliumPolicyDenied
           expr: |-

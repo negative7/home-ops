@@ -296,10 +296,10 @@ spec:
                   description: IMAP Archive
 
             - AI:
-              - LiteLLM:
-                  icon: litellm.png
+              - AI Gateway:
+                  icon: mdi-gateway
                   href: https://litellm.negative7.com
-                  description: LLM Gateway
+                  description: LLM + MCP Gateway
               - Memini:
                   icon: mdi-brain
                   href: https://memini.negative7.com

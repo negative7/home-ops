@@ -31,8 +31,8 @@ stated otherwise:
 
 Existing items are reused for upstream credentials: `litellm`
 (`NEURALWATT_API_KEY`, `OPENROUTER_API_KEY`), `context7`, `actual`,
-`home-assistant`, `securo`, `unifi_controller`. The old `litellm` item is
-no longer needed once PR 2 removes LiteLLM.
+`home-assistant`, `securo`, `unifi_controller`. The `litellm` item is kept
+for the Neuralwatt and OpenRouter keys.
 
 ## OpenCode Go model IDs
 
@@ -52,5 +52,5 @@ config and an `AgentgatewayModel` with `match.model: opencode-go/<alias>`.
 OpenCode Go expects a session ID from coding-agent clients (Claude Code,
 Codex, Hermes, Pi). Simple API clients such as memini and Securo's
 assistant may need a session header; verify chat calls after rollout.
-This change only adds the new stack and moves consumers over;
-`ai/litellm` and `ai/litellm-operator` are removed in the follow-up PR.
+LiteLLM and its operator have been removed; the legacy hostname still
+points at agentgateway.

@@ -26,7 +26,7 @@ spec:
         - ports:
             - port: "5006"
               protocol: TCP
-    # LiteLLM's Actual Budget MCP server
+    # agentgateway's Actual Budget MCP server
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
