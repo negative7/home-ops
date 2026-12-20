@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
-# agentgateway data plane. Ingress: LLM clients (memini, securo, the workstation and Claude
-# Desktop via envoy-internal) on :8080, MCP clients on :8081, and the read-only admin UI
+# agentgateway data plane. Ingress: LLM clients (memini, securo, karakeep, the workstation and
+# Claude Desktop via envoy-internal) on :8080, MCP clients on :8081, and the read-only admin UI
 # (agentgateway-ui Service) via envoy-internal on :15000. Egress: xDS from the controller,
 # kube-apiserver, the world (OpenCode Go, Context7, Sidero, OpenRouter, Neuralwatt), cliproxyapi
 # and the in-cluster MCP servers.
@@ -21,6 +21,10 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: selfhosted
             app.kubernetes.io/name: securo
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: selfhosted
+            app.kubernetes.io/name: karakeep
+            app.kubernetes.io/controller: karakeep
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: network
             gateway.networking.k8s.io/gateway-name: envoy-internal

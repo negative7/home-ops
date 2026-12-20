@@ -29,6 +29,8 @@ with concealed custom fields:
     cliproxyapi accepts in `access.api-keys`.
   - `memini` — memini gateway key (also mounted as `key`).
   - `securo` — Securo gateway key (also mounted as `key`).
+  - `karakeep` — Karakeep AI tagging/summarization key (also mounted as
+    `key` in `selfhosted`).
   - `workstation` — Claude Code / Codex; copy the value into the local
     client config.
   - `claude_desktop` — copy the value into the local client config.
@@ -57,5 +59,8 @@ config and an `AgentgatewayModel` with `match.model: opencode-go/<alias>`.
 OpenCode Go expects a session ID from coding-agent clients (Claude Code,
 Codex, Hermes, Pi). Simple API clients such as memini and Securo's
 assistant may need a session header; verify chat calls after rollout.
+Karakeep's automatic tagging and summarization use `opencode-go/gpt-6-luna`
+for both text and image inference; it supports structured output and does
+not need a session header.
 LiteLLM and its operator have been removed; the `llm.negative7.com`
 hostname points at agentgateway.
