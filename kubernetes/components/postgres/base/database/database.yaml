@@ -11,3 +11,7 @@ spec:
   cluster:
     name: postgres
   extensions: ${EXTENSIONS:=${emptyArray}}
+  # Non-owner roles (e.g. an `<app>_app` application role) get no CONNECT
+  # unless granted here; the operator revokes PUBLIC CONNECT when managing.
+  permissions:
+    connect: ${CONNECT_ROLES:=${emptyArray}}

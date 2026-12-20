@@ -27,7 +27,7 @@ spec:
       fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
-            app.kubernetes.io/name: victoria-logs-mcp
+            app.kubernetes.io/name: mcp-victoria-logs
       toPorts:
         - ports:
             - port: "9428"

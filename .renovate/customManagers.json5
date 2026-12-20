@@ -23,6 +23,15 @@
       datasourceTemplate: "docker",
       extractVersionTemplate: "^(?<version>\\d+\\.\\d+\\.\\d+)$",
     },
+    {
+      customType: "regex",
+      description: "Track the tools reviews can run, pinned in .kritika.yaml (aqua:owner/repo: tag)",
+      managerFilePatterns: ["/^\\.kritika\\.yaml$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?\\n\\s*\"?(?:aqua|packslip):[^\"\\s]+\"?:[ \\t]*\"?(?<currentValue>[^\"\\s]+)\"?",
+      ],
+      versioningTemplate: "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}",
+    },
   ],
   packageRules: [
     {

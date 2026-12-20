@@ -1,0 +1,11 @@
+---
+# yaml-language-server: $schema=https://kritika.home-operations.com/kritika.schema.json
+skills:
+  scope:
+    # Load the review procedure into every review, Renovate or manual
+    reviewing-pull-requests:
+      load: true
+tools:
+  # Let a review render a changed HelmRelease or Kustomization instead of judging from the diff
+  # renovate: datasource=github-releases depName=home-operations/flate
+  aqua:home-operations/flate: v0.8.2

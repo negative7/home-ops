@@ -20,6 +20,10 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: media
             app.kubernetes.io/name: streamystats
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kritika-system
+            app.kubernetes.io/name: kritika
+            app.kubernetes.io/instance: kritika
       toPorts:
         - ports:
             - port: "5432"
