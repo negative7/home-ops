@@ -37,7 +37,7 @@ spec:
             env: KRITIKA_FORGEJO_WEBHOOK_SECRET
       # Models are called directly, not through agentgateway. The `opencode` type sends a
       # session header per review, which OpenCode Go routes and caches prompts by; the
-      # embedder needs an `openai`-type provider, so OpenCode Go is declared twice. Neuralwatt
+      # embedder needs an `openai`-type provider, so OpenCode Go is declared twice. OpenRouter
       # is a separate, paid provider: an OpenCode Go outage cannot take the fallback down too.
       providers:
         opencode:
@@ -62,27 +62,27 @@ spec:
             text-embedding-3-small:
               input: 0
               output: 0
-        neuralwatt:
-          type: openai
-          baseUrl: https://api.neuralwatt.com/v1
+        openrouter:
+          type: openrouter
           apiKey:
-            env: KRITIKA_NEURALWATT_API_KEY
+            env: KRITIKA_OPENROUTER_API_KEY
+          # The floating alias prices whatever model OpenRouter selects under it.
           pricing:
-            deepseek-v4.1-flash:
-              input: 0.15
+            ~deepseek/deepseek-flash-latest:
+              input: 0.034
               output: 0.6
       embedding:
         model: opencode-embeddings/text-embedding-3-small
         dims: 1536
       review:
         model: opencode/gpt-6-luna
-        fallback: neuralwatt/deepseek-v4.1-flash
+        fallback: openrouter/~deepseek/deepseek-flash-latest
       # A second model scores each review 0-5. Score only: no gate and no
       # approvals, so the status shows the score and always passes. The scorer
       # comes from another vendor than the reviewer, for a second opinion.
       confidence:
         model: opencode/kimi-k3.1-pro
-        fallback: neuralwatt/deepseek-v4.1-flash
+        fallback: openrouter/~deepseek/deepseek-flash-latest
         threshold: 4
         instructions: >-
           Changes to Talos, tuppr upgrades, Miroir/DRBD, CNPG or Kopiur can
