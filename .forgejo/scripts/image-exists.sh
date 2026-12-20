@@ -7,6 +7,8 @@
 # On failure it also posts a sticky PR comment naming each missing image and
 # suggesting the fix: the same path on another registry when it exists there
 # (e.g. on ghcr.io), else the tags that do exist on the same repository.
+# Images that exist but also exist on ghcr.io get a switch suggestion too
+# (advisory only; never fails the check).
 set -euo pipefail
 
 BASE_REF="${BASE_REF:-main}"
@@ -101,7 +103,24 @@ suggest() {
 missing=0
 warned=0
 missing_lines=""
+switch_lines=""
 while read -r img; do
+  # Advisory: does the same path:tag also exist on ghcr.io? (digest pins differ per
+  # registry, so a switch means re-pinning). Implicit docker.io refs have no host part.
+  repo="$(repo_of "$img")"
+  tag="$(tag_of "$img")"
+  host="${repo%%/*}"
+  path="$repo"
+  case "$host" in
+    *.* | *:* | localhost) path="${repo#*/}" ;;
+    *) host="docker.io" ;;
+  esac
+  if [[ -n "$tag" && "$host" != "ghcr.io" ]]; then
+    alt="ghcr.io/$path:$tag"
+    if "$CRANE" digest "$alt" >/dev/null 2>&1; then
+      switch_lines+="- \`$img\` also exists as \`$alt\` — maybe switch to GHCR before merging (re-pin the digest if you pin one)"$'\n'
+    fi
+  fi
   # tag@digest: crane resolves only the digest, so check the tag and the digest separately
   refs=("$img")
   name="${img%@*}"
@@ -128,6 +147,14 @@ done <"$WORK/images.txt"
 
 echo "$(wc -l <"$WORK/images.txt") image(s) checked: $missing missing, $warned unchecked."
 
+switch_section=""
+if [[ -n "$switch_lines" ]]; then
+  switch_section="
+Also available on GHCR — maybe switch before merging (advisory only, this check allows it either way):
+
+${switch_lines}"
+fi
+
 if [[ "$missing" -gt 0 ]]; then
   comment="$MARKER
 ### 📦 Image existence check
@@ -135,12 +162,12 @@ if [[ "$missing" -gt 0 ]]; then
 These images were introduced by this PR but don't exist in their registry:
 
 ${missing_lines}
-Fix the reference (or wait for the image to be published) — this check blocks merge until every image resolves."
+Fix the reference (or wait for the image to be published) — this check blocks merge until every image resolves.${switch_section}"
 else
   comment="$MARKER
 ### 📦 Image existence check
 
-All images introduced by this PR exist in their registries. ✅"
+All images introduced by this PR exist in their registries. ✅${switch_section}"
 fi
 echo "$comment"
 
@@ -157,7 +184,7 @@ post_comment() {
   payload="$("$JQ" -n --arg b "$comment" '{body: $b}')"
   if [[ -n "$existing" ]]; then
     curl -fsS -X PATCH "${auth[@]}" -d "$payload" "$api/comments/$existing" >/dev/null
-  elif [[ "$missing" -gt 0 ]]; then
+  elif [[ "$missing" -gt 0 || -n "$switch_lines" ]]; then
     curl -fsS -X POST "${auth[@]}" -d "$payload" "$api/$PR_NUMBER/comments" >/dev/null
   fi
 }
