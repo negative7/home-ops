@@ -124,6 +124,10 @@ spec:
       owner:
         existingSecret: kritika-postgres
         key: url
+    # Cache gateway downloads (tools, charts, images) in a per-replica emptyDir:
+    # shared across reviews until the pod restarts, no S3 bucket to provision.
+    gatewayCache:
+      enabled: true
     runner:
       podTemplate:
         metadata:
