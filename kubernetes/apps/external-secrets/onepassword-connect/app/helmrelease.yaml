@@ -13,9 +13,12 @@ spec:
     connect:
       api:
         httpPort: 8080
+        # docker.io (chart default), not ghcr.io: 1Password stopped publishing
+        # Connect images to GHCR after 1.8.4. Switch back when #1488 closes.
         imageRepository: docker.io/1password/connect-api
         serviceMonitor:
           enabled: true
       credentialsName: onepassword-connect-credentials-secret
       sync:
+        # docker.io until GHCR publishing resumes: see #1488
         imageRepository: docker.io/1password/connect-sync
