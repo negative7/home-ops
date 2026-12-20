@@ -1,0 +1,171 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kritika
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: kritika
+  interval: 1h
+  values:
+    deploymentAnnotations:
+      secret.reloader.stakater.com/auto: "true"
+    config:
+      webUrl: https://kritika.negative7.com
+      auth:
+        admin:
+          password:
+            env: KRITIKA_AUTH_ADMIN_PASSWORD
+      forgejo:
+        forgejo:
+          host: git.negative7.com
+          # The accounts this connection serves, not the bot that owns the
+          # integration: kritika lists and polls repositories per account.
+          accounts:
+            - negative7
+          audience:
+            env: KRITIKA_FORGEJO_AUDIENCE
+          privateKey:
+            env: KRITIKA_FORGEJO_PRIVATE_KEY
+          # A second integration scoped to read:repository alone, so runner
+          # pods never hold a writable token.
+          runnerAudience:
+            env: KRITIKA_FORGEJO_RUNNER_AUDIENCE
+          webhookSecret:
+            env: KRITIKA_FORGEJO_WEBHOOK_SECRET
+      # Models are called directly, not through agentgateway. The `opencode` type sends a
+      # session header per review, which OpenCode Go routes and caches prompts by; the
+      # embedder needs an `openai`-type provider, so OpenCode Go is declared twice. Neuralwatt
+      # is a separate, paid provider: an OpenCode Go outage cannot take the fallback down too.
+      providers:
+        opencode:
+          type: opencode
+          baseUrl: https://opencode.ai/inference/go/openai/v1
+          apiKey:
+            env: KRITIKA_OPENCODE_API_KEY
+          # Included in the OpenCode Go plan, so the dashboard does not count these calls as unpriced.
+          pricing:
+            gpt-6-luna:
+              input: 0
+              output: 0
+            kimi-k3.1-pro:
+              input: 0
+              output: 0
+        opencode-embeddings:
+          type: openai
+          baseUrl: https://opencode.ai/inference/go/openai/v1
+          apiKey:
+            env: KRITIKA_OPENCODE_API_KEY
+          pricing:
+            text-embedding-3-small:
+              input: 0
+              output: 0
+        neuralwatt:
+          type: openai
+          baseUrl: https://api.neuralwatt.com/v1
+          apiKey:
+            env: KRITIKA_NEURALWATT_API_KEY
+          pricing:
+            deepseek-v4.1-flash:
+              input: 0.15
+              output: 0.6
+      embedding:
+        model: opencode-embeddings/text-embedding-3-small
+        dims: 1536
+      review:
+        model: opencode/gpt-6-luna
+        fallback: neuralwatt/deepseek-v4.1-flash
+      # A second model scores each review 0-5. Score only: no gate and no
+      # approvals, so the status shows the score and always passes. The scorer
+      # comes from another vendor than the reviewer, for a second opinion.
+      confidence:
+        model: opencode/kimi-k3.1-pro
+        fallback: neuralwatt/deepseek-v4.1-flash
+        threshold: 4
+        instructions: >-
+          Changes to Talos, tuppr upgrades, Miroir/DRBD, CNPG or Kopiur can
+          lose data or break etcd quorum on a three-node cluster; rate them
+          by that, not by the version step alone.
+        # Core infrastructure, as excluded from patch automerge in
+        # .renovate/autoMerge.json5.
+        floors:
+          high:
+            - kubernetes/talos/**
+            - kubernetes/apps/system-upgrade/tuppr/upgrades/**
+            - kubernetes/apps/miroir-system/**
+            - kubernetes/apps/database/**
+            - kubernetes/apps/system/kopiur/**
+            - kubernetes/apps/kube-system/cilium/**
+            - kubernetes/apps/flux-system/**
+            - kubernetes/apps/security/**
+            - kubernetes/apps/external-secrets/**
+            - kubernetes/apps/network/envoy-gateway/**
+      trigger:
+        exclude:
+          - name: forks
+            expr: pr.fork
+      egress:
+        allow:
+          - "*"
+          # git.negative7.com resolves to the internal Envoy address here.
+          - 10.2.1.103
+        deny:
+          - 10.244.0.0/16
+    envFrom:
+      - secretRef:
+          name: kritika-secret
+    database:
+      # Shared CNPG cluster: the owner secret comes from the postgres/pass
+      # component (`url` key), the application role from an ExternalSecret.
+      app:
+        existingSecret: kritika-postgres-app
+      owner:
+        existingSecret: kritika-postgres
+        key: url
+    runner:
+      podTemplate:
+        metadata:
+          labels:
+            # Leaves the chart's policy (DNS and the gateway) as the only egress
+            # runner pods get; without it the default policy allows all.
+            egress.policy.home.arpa/block-all: "true"
+        spec:
+          runtimeClassName: gvisor
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+    httpRoute:
+      enabled: true
+      hostnames:
+        - kritika.negative7.com
+      parentRefs:
+        - name: envoy-internal
+          namespace: network
+    monitoring:
+      serviceMonitor:
+        enabled: true
+      prometheusRule:
+        enabled: true
+      dashboards:
+        enabled: true
+        grafanaOperator:
+          enabled: true
+          matchLabels:
+            dashboards: grafana
+    networkPolicy:
+      type: cilium
+      postgres:
+        namespace: database
+        podSelector:
+          cnpg.io/cluster: postgres
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi

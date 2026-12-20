@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kritika
+spec:
+  components:
+    - ../../../../components/postgres/pass
+  dependsOn:
+    - name: cnpg-operator
+      namespace: database
+    - name: barman-cloud-plugin
+      namespace: database
+    # Applies the shared cluster and the application role this app connects as.
+    - name: cnpg-cluster
+      namespace: database
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: kritika
+      namespace: kritika-system
+  interval: 1h
+  path: ./kubernetes/apps/kritika-system/kritika/app
+  postBuild:
+    substitute:
+      APP: kritika
+      # Created by its migrations; the application role can't create extensions itself
+      DATABASE_EXTENSIONS: |
+        [
+          { name: vector },
+          { name: vchord }
+        ]
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: kritika-system

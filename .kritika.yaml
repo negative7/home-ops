@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://kritika.home-operations.com/kritika.schema.json
+skills:
+  scope:
+    # Renovate branches use the "renovate-" prefix (branchPrefix in .renovaterc.json5)
+    renovate-review:
+      when:
+        - name: renovate-branch
+          expr: pr.headRef.startsWith("renovate-")
+tools:
+  # Let a review render a changed HelmRelease or Kustomization instead of judging from the diff
+  # renovate: datasource=github-releases depName=home-operations/flate
+  aqua:home-operations/flate: v0.8.2
