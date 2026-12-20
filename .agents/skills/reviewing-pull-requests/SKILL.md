@@ -1,13 +1,15 @@
 ---
-name: renovate-review
-description: Review Renovate dependency update PRs in this Flux/Talos home-ops repository (Helm OCI charts, container tags and digests, Talos/Kubernetes upgrades, docker-compose hosts, mise tools, Renovate presets). Establish what changes on deployment and whether this repository relies on the old behavior before recommending a merge.
+name: reviewing-pull-requests
+description: Review any pull request in this Flux/Talos home-ops repository — Renovate dependency updates (Helm OCI charts, container tags and digests, Talos/Kubernetes upgrades, mise tools, Renovate presets) and manual changes (apps under kubernetes/, docker-compose hosts, Ansible, Forgejo workflows). Establish what changes on deployment and whether this repository relies on the old behavior before recommending a merge.
 ---
 
 <!-- markdownlint-disable MD013 -->
 
-# Review a Renovate PR in home-ops
+# Reviewing pull requests in home-ops
 
-Determine **what changes on deployment and whether this repository relies on the old behavior**. Flux reconciles `kubernetes/` changes shortly after merge, and doco-cd redeploys `docker/<host>/` changes. `AGENTS.md` stays authoritative for repository conventions; this skill only adds the dependency-update review procedure. Do not restate or override it, and do not flag a documented convention as a finding.
+Determine **what changes on deployment and whether this repository relies on the old behavior**. Flux reconciles `kubernetes/` changes shortly after merge, and doco-cd redeploys `docker/<host>/` changes. `AGENTS.md` stays authoritative for repository conventions; this skill only adds the review procedure. Do not restate or override it, and do not flag a documented convention as a finding.
+
+Use the sections that fit the pull request. Sections 1, 2 and 4 are the dependency-update procedure: on a Renovate PR they are the core of the review; on a manual PR they apply only where the change adopts a new dependency, chart or image. Sections 3, 5, 6 and 7 apply to every pull request.
 
 ## 1. Identify the update and its footprint
 
@@ -18,7 +20,7 @@ Determine **what changes on deployment and whether this repository relies on the
 
 ## 2. Check Renovate holds and policy
 
-Before any other judgment, check that the PR does not violate a hold or policy set in `.renovaterc.json5` and `.renovate/`:
+On a Renovate PR, before any other judgment, check that the PR does not violate a hold or policy set in `.renovaterc.json5` and `.renovate/`:
 
 - `.renovate/apps/cloudnative-pg.json5` disables major bumps of `ghcr.io/cloudnative-pg/postgresql`. A Postgres major needs a planned upgrade; a PR that crosses a major is a violation.
 - `.renovaterc.json5` sets `pinDigests: false` for `kubernetes/apps/dev/forgejo/app/**` and `kubernetes/talos/**`. A digest pin there breaks image refs (the forgejo chart appends `-rootless`, which broke the image name once). Flag any such pin.
@@ -30,6 +32,7 @@ Before any other judgment, check that the PR does not violate a hold or policy s
 This repo runs konflate (`kubernetes/apps/flux-system/konflate`). Prefer render evidence already in the review corpus or exposed by configured read-only tools over reading the one-line git diff:
 
 - Look at affected resources, image changes, removals, immutable-field changes, RBAC, `suspend`/`prune` changes and render errors.
+- When `flate` is available in the review runner and no konflate render covers the change, render the changed HelmRelease yourself: `flate build hr <name> --path kubernetes/apps/<namespace> --no-progress` (the whole tree only when a cross-namespace `dependsOn` blocks the named render). A render that fails on an input the change does not touch is not a finding on the changed line.
 - Chart defaults, templates, selectors and labels can change the rendered manifests while the git diff looks trivial.
 - If there is no render for the PR, say **unverified**. Never say "unchanged" or "safe" without one.
 - Renders may omit CRDs and Secret data. Their absence is not evidence of no change, and one unrelated render error is not proof the upgraded chart fails.
