@@ -61,6 +61,9 @@ Codex, Hermes, Pi). Simple API clients such as memini and Securo's
 assistant may need a session header; verify chat calls after rollout.
 Karakeep's automatic tagging and summarization use `opencode-go/gpt-6-luna`
 for both text and image inference; it supports structured output and does
-not need a session header.
+not need a session header. Its semantic-search embeddings go directly to
+OpenRouter (`openai/text-embedding-3-small`, 1536 dims) because CLIProxyAPI
+has no `/v1/embeddings` and agentgateway defines no embedding model; the
+key is the `litellm` item's `OPENROUTER_API_KEY`.
 LiteLLM and its operator have been removed; the `llm.negative7.com`
 hostname points at agentgateway.
