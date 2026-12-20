@@ -1,0 +1,18 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: mcp-actual-budget
+spec:
+  mcp:
+    targets:
+      - name: actual-budget
+        static:
+          host: mcp-actual-budget.ai.svc.cluster.local
+          path: /mcp
+          port: 3000
+          protocol: StreamableHTTP
+          policies:
+            auth:
+              secretRef:
+                name: agentgateway-actual-budget

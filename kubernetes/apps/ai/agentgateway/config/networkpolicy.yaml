@@ -1,0 +1,125 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+# agentgateway data plane. Ingress: LLM clients (memini, securo, the workstation and Claude
+# Desktop via envoy-internal) on :8080, MCP clients on :8081, and the read-only admin UI
+# (agentgateway-ui Service) via envoy-internal on :15000. Egress: xDS from the controller,
+# kube-apiserver, the world (OpenCode Go, Context7, Sidero, OpenRouter, Neuralwatt), cliproxyapi
+# and the in-cluster MCP servers.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway
+spec:
+  endpointSelector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: agentgateway
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: memini
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: selfhosted
+            app.kubernetes.io/name: securo
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "8081"
+              protocol: TCP
+    # Read-only admin UI via envoy-internal (Kanidm OIDC gate at the gateway).
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "15000"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - kube-apiserver
+    - # xDS configuration from the agentgateway controller
+      toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: agentgateway
+            app.kubernetes.io/instance: agentgateway-controller
+      toPorts:
+        - ports:
+            - port: "9978"
+              protocol: TCP
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "80"
+              protocol: TCP
+    # Workstation llama-swap (local models); world policy above only allows 80/443
+    - toCIDR:
+        - 10.0.1.104/32
+      toPorts:
+        - ports:
+            - port: "12434"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: cliproxyapi
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: mcp-actual-budget
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: mcp-flux
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: mcp-grafana
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: mcp-home-assistant
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: mcp-kubectl
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: mcp-kubesearch
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: mcp-unifi-network
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app.kubernetes.io/name: mcp-victoria-logs
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: flux-system
+            app.kubernetes.io/name: konflate
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: selfhosted
+            app.kubernetes.io/name: securo
+            app.kubernetes.io/controller: securo
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+            - port: "5006"
+              protocol: TCP
+            - port: "8000"
+              protocol: TCP
+            - port: "8080"
+              protocol: TCP
+            - port: "8086"
+              protocol: TCP
+            - port: "8317"
+              protocol: TCP
+            - port: "8765"
+              protocol: TCP
+    # Same-node Service VIP replies back to envoy-internal (management UI / MCP ingress)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.networking.k8s.io/gateway-name: envoy-internal

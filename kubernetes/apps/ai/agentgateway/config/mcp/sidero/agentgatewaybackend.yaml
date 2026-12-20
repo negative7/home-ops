@@ -1,0 +1,17 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: mcp-sidero
+spec:
+  mcp:
+    targets:
+      - name: sidero
+        static:
+          host: docs.siderolabs.com
+          path: /mcp
+          port: 443
+          protocol: StreamableHTTP
+          policies:
+            tls:
+              sni: docs.siderolabs.com

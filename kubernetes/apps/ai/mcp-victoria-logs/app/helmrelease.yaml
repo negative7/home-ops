@@ -1,0 +1,64 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mcp-victoria-logs
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: mcp-victoria-logs
+  interval: 1h
+  values:
+    controllers:
+      mcp-victoria-logs:
+        annotations:
+          reloader.stakater.com/auto: 'true'
+        replicas: 1
+        pod:
+          labels:
+            app.kubernetes.io/name: mcp-victoria-logs
+            egress.policy.home.arpa/block-all: 'true'
+          automountServiceAccountToken: false
+          securityContext:
+            runAsGroup: 65532
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+        containers:
+          mcp:
+            image:
+              repository: ghcr.io/victoriametrics/mcp-victorialogs
+              tag: v1.12.0@sha256:ff1850217a3ce09f27a07497f1aea54306959f151c6020139368ec340d448fd8
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            env:
+              MCP_LISTEN_ADDR:
+                value: :8081
+              MCP_LOG_FORMAT:
+                value: json
+              MCP_LOG_LEVEL:
+                value: info
+              MCP_SERVER_MODE:
+                value: http
+              VL_INSTANCE_ENTRYPOINT:
+                value: http://victoria-logs-server.observability.svc.cluster.local:9428
+    service:
+      app:
+        controller: mcp-victoria-logs
+        ports:
+          http:
+            port: 8081
+            targetPort: 8081
+            protocol: TCP

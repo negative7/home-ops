@@ -29,8 +29,7 @@ spec:
         pod:
           labels:
             egress.policy.home.arpa/internet: "true"
-            # Passes the litellm ingress policy.
-            egress.policy.home.arpa/litellm: "true"
+            # agentgateway's policy explicitly allows the securo pods.
         initContainers:
           migrate:
             image: &image
@@ -81,16 +80,16 @@ spec:
               SIMPLEFIN_ENABLED: "true"
               SIMPLEFIN_API_URL: https://bridge.simplefin.org
               TESOURO_DIRETO_ENABLED: "false"
-              # Assistant + document reading through LiteLLM (workstation llama-swap)
+              # Assistant + document reading through agentgateway (workstation llama-swap)
               AGENTS_ENABLED: "true"
               AGENTS_BUILTIN_MCP_URL: http://127.0.0.1:8765/mcp
               AGENTS_DEFAULT_PROVIDER: openai_compatible
               AGENTS_DEFAULT_MODEL: workstation/qwen3.8-27b
-              AGENTS_OPENAI_COMPAT_BASE_URL: http://litellm.ai.svc.cluster.local:4000/v1
+              AGENTS_OPENAI_COMPAT_BASE_URL: http://agentgateway.ai.svc.cluster.local:8080/v1
               AGENTS_OPENAI_COMPAT_API_KEY:
                 valueFrom:
                   secretKeyRef:
-                    name: securo-litellm
+                    name: agentgateway-client-securo
                     key: key
             resources:
               requests:
@@ -184,7 +183,7 @@ spec:
               limits:
                 memory: 512Mi
             securityContext: *securityContext
-          # Built-in MCP server: the assistant's tools (localhost) and LiteLLM's `securo` MCP server
+          # Built-in MCP server: the assistant's tools (localhost) and agentgateway's `securo` backend
           # (Service port mcp; every call needs a Securo-minted JWT)
           mcp:
             image: *image

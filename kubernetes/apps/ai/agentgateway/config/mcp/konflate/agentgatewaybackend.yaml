@@ -1,0 +1,14 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: mcp-konflate
+spec:
+  mcp:
+    targets:
+      - name: konflate
+        static:
+          host: konflate.flux-system.svc.cluster.local
+          path: /mcp
+          port: 8080
+          protocol: StreamableHTTP

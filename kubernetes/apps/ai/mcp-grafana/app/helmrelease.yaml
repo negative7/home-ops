@@ -1,0 +1,69 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mcp-grafana
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: mcp-grafana
+  interval: 1h
+  values:
+    controllers:
+      mcp-grafana:
+        annotations:
+          reloader.stakater.com/auto: 'true'
+        replicas: 1
+        pod:
+          labels:
+            app.kubernetes.io/name: mcp-grafana
+            egress.policy.home.arpa/block-all: 'true'
+          automountServiceAccountToken: false
+          securityContext:
+            runAsGroup: 65532
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+        containers:
+          mcp:
+            image:
+              repository: docker.io/grafana/mcp-grafana
+              tag: 2.10.0@sha256:9386f8f1779b6bdbe25e50b54754348bbea39f1e37894f4e1601c18e2cef983d
+            command:
+              - /app/mcp-grafana
+            args:
+              - --transport=streamable-http
+              - --address=0.0.0.0:8000
+              # Host validation is delegated to the trusted agentgateway proxy in front.
+              - --allowed-hosts=*
+              - --disable-write
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            env:
+              GRAFANA_SERVICE_ACCOUNT_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: grafana-mcp
+                    key: token
+              GRAFANA_URL:
+                value: http://grafana-service.observability.svc.cluster.local:3000
+    service:
+      app:
+        controller: mcp-grafana
+        ports:
+          http:
+            port: 8000
+            targetPort: 8000
+            protocol: TCP

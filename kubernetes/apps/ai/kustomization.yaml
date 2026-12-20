@@ -8,6 +8,14 @@ components:
   - ../../components/kopiur/secret
 resources:
   - ./namespace.yaml
-  - ./litellm/ks.yaml
-  - ./litellm-operator/ks.yaml
+  - ./agentgateway/ks.yaml
+  - ./cliproxyapi/ks.yaml
+  - ./mcp-actual-budget/ks.yaml
+  - ./mcp-flux/ks.yaml
+  - ./mcp-grafana/ks.yaml
+  - ./mcp-home-assistant/ks.yaml
+  - ./mcp-kubectl/ks.yaml
+  - ./mcp-kubesearch/ks.yaml
+  - ./mcp-unifi-network/ks.yaml
+  - ./mcp-victoria-logs/ks.yaml
   - ./memini/ks.yaml

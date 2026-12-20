@@ -296,10 +296,14 @@ spec:
                   description: IMAP Archive
 
             - AI:
-              - LiteLLM:
-                  icon: litellm.png
-                  href: https://litellm.negative7.com
-                  description: LLM Gateway
+              - Agentgateway:
+                  icon: mdi-gateway
+                  href: https://agentgateway.negative7.com/ui/
+                  description: LLM + MCP Gateway UI
+              - CLIProxyAPI:
+                  icon: mdi-api
+                  href: https://cliproxyapi.negative7.com/management.html
+                  description: OpenCode Go Proxy
               - Memini:
                   icon: mdi-brain
                   href: https://memini.negative7.com

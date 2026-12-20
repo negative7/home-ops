@@ -1,9 +1,9 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
 # Backend (API + Celery): egress label `internet` limits bank sync (SimpleFIN) to the world;
-# this adds the in-cluster allows: Postgres pooler, Valkey, LiteLLM (assistant) and envoy-external
+# this adds the in-cluster allows: Postgres pooler, Valkey, agentgateway (assistant) and envoy-external
 # (idm.negative7.com for SSO).
-# Ingress: only the frontend nginx reaches the API; LiteLLM reaches the MCP server.
+# Ingress: only the frontend nginx reaches the API; agentgateway reaches the MCP server.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -25,7 +25,7 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
-            app.kubernetes.io/name: litellm
+            gateway.networking.k8s.io/gateway-name: agentgateway
       toPorts:
         - ports:
             - port: "8765"
@@ -40,7 +40,7 @@ spec:
             app.kubernetes.io/name: securo-valkey
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
-            app.kubernetes.io/name: litellm
+            gateway.networking.k8s.io/gateway-name: agentgateway
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: network
             gateway.networking.k8s.io/gateway-name: envoy-external
@@ -64,10 +64,10 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
-            app.kubernetes.io/name: litellm
+            gateway.networking.k8s.io/gateway-name: agentgateway
       toPorts:
         - ports:
-            - port: "4000"
+            - port: "8080"
               protocol: TCP
     - # idm.negative7.com is routed through envoy-external (hairpinned in-cluster)
       toEndpoints:

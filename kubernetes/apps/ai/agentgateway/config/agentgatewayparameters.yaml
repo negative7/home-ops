@@ -1,0 +1,23 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: agentgateway
+spec:
+  deployment:
+    spec:
+      replicas: 1
+  rawConfig:
+    config:
+      # The built-in UI is on the admin port and binds loopback by default; the
+      # agentgateway-ui Service forwards to it from envoy-internal (with OIDC).
+      adminAddr: "0.0.0.0:15000"
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  service:
+    spec:
+      type: ClusterIP

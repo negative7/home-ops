@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/httproute_v1.json
+# Exposes agentgateway's MCP listener (:8081) to LAN/VPN clients via envoy-internal.
+# Requests are authenticated by the `agentgateway-mcp` policy once they reach the
+# agentgateway data plane; API keys come from the `agentgateway.dev/api-key: llm` Secrets.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: agentgateway-mcp-ingress
+spec:
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+  hostnames:
+    - mcp.negative7.com
+  rules:
+    - backendRefs:
+        - name: agentgateway
+          port: 8081

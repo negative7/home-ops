@@ -9,12 +9,6 @@ spec:
     kind: OCIRepository
     name: *app
   interval: 1h
-  # Chart 0.13.4's values.schema.json $refs the bjw-s common schema on raw.githubusercontent.com;
-  # Helm 4.3.3 (GHSA-93vf-7wpc-3qjq) refuses remote $refs. Drop once immich-app/immich-charts#428 ships.
-  install:
-    disableSchemaValidation: true
-  upgrade:
-    disableSchemaValidation: true
   values:
     controllers:
       main:
@@ -28,9 +22,6 @@ spec:
                     name: "{{ .Release.Name }}-postgres"
                     key: url
               REDIS_HOSTNAME: immich-valkey.selfhosted.svc.cluster.local
-              # v3.4.2 metrics exporter 400s on the default '::' host; drop once
-              # immich-app/immich#33466's fix ships
-              IMMICH_HOST: 0.0.0.0
 
     immich:
       metrics:
@@ -42,6 +33,10 @@ spec:
     server:
       controllers:
         main:
+          rollingUpdate:
+            maxSurge: 0
+            maxUnavailable: 1
+
           pod:
             securityContext:
               runAsUser: 1000
@@ -54,13 +49,19 @@ spec:
             main:
               image:
                 repository: ghcr.io/immich-app/immich-server
-                tag: v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
+                tag: v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
               resources:
                 requests:
                   cpu: 11m
                   memory: 1Gi
                 limits:
                   memory: 2560Mi
+
+      persistence:
+        cache:
+          type: persistentVolumeClaim
+          size: 10Gi
+          accessMode: ReadWriteOnce
 
     machine-learning:
       controllers:
@@ -71,7 +72,7 @@ spec:
             main:
               image:
                 repository: ghcr.io/immich-app/immich-machine-learning
-                tag: v3.4.3@sha256:a8a8c972335745250e80b45d4bbaa5f011c3d66f17729f4ecb0ce9147d07525d
+                tag: v4.0.0@sha256:bf48002b2d1a0e0a63fd4c9d9f43e554fc92c3f488bcf11952f3efe33fb5ca87
               resources:
                 requests:
                   cpu: 10m

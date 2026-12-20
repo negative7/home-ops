@@ -5,7 +5,7 @@ services:
   sabnzbd:
     container_name: sabnzbd
     hostname: sabnzbd.internal
-    image: ghcr.io/home-operations/sabnzbd:5.2.0@sha256:1994bfa20c4caa21f37fecc4c8f0939db98ee6d6863b2c9505f92bded022f986
+    image: ghcr.io/home-operations/sabnzbd:5.2.0@sha256:ad31f86a7bcbdb6503ccef8e1df94b02271106de9d857de4ce9f303f3a46b810
     user: "2000:2000"
     restart: unless-stopped
     logging:
@@ -15,6 +15,11 @@ services:
     environment:
       - SABNZBD__HOST_WHITELIST_ENTRIES=lviv.homelab.internal, sabnzbd.negative7.com
       - SABNZBD__PORT=6060
+      # Envoy always sends X-Forwarded-For; SABnzbd >= 5.2.0 refuses XFF requests unless
+      # verify_xff_header is on and the sender is trusted. Must be 1/0 (bool_conv is int-based).
+      # Trust all node IPs: envoy pods are SNAT'd to their node and can land on any of them.
+      - SABNZBD__VERIFY_XFF_HEADER=1
+      - SABNZBD__XFF_TRUSTED_HOSTS=10.2.0.21, 10.2.0.22, 10.2.0.23
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /mnt/tank/apps/sabnzbd:/config

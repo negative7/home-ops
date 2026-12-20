@@ -1,0 +1,18 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: mcp-securo
+spec:
+  mcp:
+    targets:
+      - name: securo
+        static:
+          host: securo-app.selfhosted.svc.cluster.local
+          path: /mcp
+          port: 8765
+          protocol: StreamableHTTP
+          policies:
+            auth:
+              secretRef:
+                name: agentgateway-securo
