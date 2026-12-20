@@ -4,9 +4,14 @@
 # appVersion points at before the mirror publishes it (1Password Connect 1.8.5 on ghcr.io,
 # 2026-12-16), a typo, or a digest that doesn't belong to the repository.
 # Only "the registry says it doesn't exist" fails the check; rate limits and network errors warn.
+# On failure it also posts a sticky PR comment naming each missing image and
+# suggesting the fix: the same path on another registry when it exists there
+# (e.g. on ghcr.io), else the tags that do exist on the same repository.
 set -euo pipefail
 
 BASE_REF="${BASE_REF:-main}"
+DRY_RUN="${DRY_RUN:-false}" # true = print the comment, don't post it
+MARKER="<!-- image-exists -->"
 # The PR's base commit from the event (see image-scan.sh)
 BASE_SHA="${BASE_SHA:-origin/${BASE_REF}}"
 
@@ -64,8 +69,38 @@ check_ref() {
   echo "error: $out"
 }
 
+# repository without tag/digest (keeps registry ports like host:5000)
+repo_of() {
+  local base="${1%%@*}"
+  if [[ "${base##*/}" == *:* ]]; then echo "${base%:*}"; else echo "$base"; fi
+}
+tag_of() {
+  local base="${1%%@*}"
+  if [[ "${base##*/}" == *:* ]]; then echo "${base##*:}"; fi
+}
+
+# Best-effort fix suggestion for a missing reference
+suggest() {
+  local ref="$1" repo tag host path alt tags
+  repo="$(repo_of "$ref")"
+  tag="$(tag_of "$ref")"
+  if [[ -n "$tag" ]]; then
+    host="${repo%%/*}"
+    path="${repo#*/}"
+    if [[ "$host" != "ghcr.io" ]]; then alt="ghcr.io/$path:$tag"; else alt="docker.io/$path:$tag"; fi
+    if [[ "$alt" != "$ref" ]] && "$CRANE" digest "$alt" >/dev/null 2>&1; then
+      echo "the same path exists as \`$alt\` — maybe switch to that"
+      return
+    fi
+  fi
+  if tags="$("$CRANE" ls "$repo" 2>/dev/null | grep -v '^sha256-' | sort -V | tail -n 5)" && [[ -n "$tags" ]]; then
+    echo "tags that exist on \`$repo\`: $(echo "$tags" | sed 's/^/`/;s/$/`/' | paste -sd' ' -) — maybe switch to one of those"
+  fi
+}
+
 missing=0
 warned=0
+missing_lines=""
 while read -r img; do
   # tag@digest: crane resolves only the digest, so check the tag and the digest separately
   refs=("$img")
@@ -79,6 +114,8 @@ while read -r img; do
       ok) echo "✓ $ref" ;;
       missing:*)
         echo "::error::$ref does not exist in its registry (${result#missing: })"
+        suggestion="$(suggest "$ref")"
+        missing_lines+="- \`$ref\` does not exist in its registry${suggestion:+ — $suggestion}"$'\n'
         missing=$((missing + 1))
         ;;
       *)
@@ -90,4 +127,42 @@ while read -r img; do
 done <"$WORK/images.txt"
 
 echo "$(wc -l <"$WORK/images.txt") image(s) checked: $missing missing, $warned unchecked."
+
+if [[ "$missing" -gt 0 ]]; then
+  comment="$MARKER
+### 📦 Image existence check
+
+These images were introduced by this PR but don't exist in their registry:
+
+${missing_lines}
+Fix the reference (or wait for the image to be published) — this check blocks merge until every image resolves."
+else
+  comment="$MARKER
+### 📦 Image existence check
+
+All images introduced by this PR exist in their registries. ✅"
+fi
+echo "$comment"
+
+# Sticky comment, best-effort: a comment-API failure must never mask the gate result.
+post_comment() {
+  [[ -n "${PR_NUMBER:-}" && -n "${FORGEJO_API_URL:-}" && -n "${FORGEJO_REPOSITORY:-}" && -n "${FORGEJO_TOKEN:-}" ]] || return 1
+  local api="$FORGEJO_API_URL/repos/$FORGEJO_REPOSITORY/issues"
+  local auth=(-H "Authorization: token $FORGEJO_TOKEN" -H "Content-Type: application/json")
+  local me existing payload
+  me="$(curl -fsS "${auth[@]}" "$FORGEJO_API_URL/user" 2>/dev/null | "$JQ" -r '.login // empty' || true)"
+  existing="$(curl -fsS "${auth[@]}" "$api/$PR_NUMBER/comments?limit=50" |
+    "$JQ" -r --arg m "$MARKER" --arg me "$me" \
+      '[.[] | select((.body | startswith($m)) and ($me == "" or .user.login == $me))] | first | .id // empty')"
+  payload="$("$JQ" -n --arg b "$comment" '{body: $b}')"
+  if [[ -n "$existing" ]]; then
+    curl -fsS -X PATCH "${auth[@]}" -d "$payload" "$api/comments/$existing" >/dev/null
+  elif [[ "$missing" -gt 0 ]]; then
+    curl -fsS -X POST "${auth[@]}" -d "$payload" "$api/$PR_NUMBER/comments" >/dev/null
+  fi
+}
+if [[ "$DRY_RUN" != "true" ]]; then
+  post_comment || echo "::warning::could not post the image-exists comment"
+fi
+
 [[ "$missing" -eq 0 ]]
