@@ -7,8 +7,8 @@
 # On failure it also posts a sticky PR comment naming each missing image and
 # suggesting the fix: the same path on another registry when it exists there
 # (e.g. on ghcr.io), else the tags that do exist on the same repository.
-# Images that exist but also exist on ghcr.io get a switch suggestion too
-# (advisory only; never fails the check).
+# Images hosted on Docker Hub (docker.io) that also exist on ghcr.io get a
+# switch suggestion too (advisory only; never fails the check).
 set -euo pipefail
 
 BASE_REF="${BASE_REF:-main}"
@@ -115,7 +115,7 @@ while read -r img; do
     *.* | *:* | localhost) path="${repo#*/}" ;;
     *) host="docker.io" ;;
   esac
-  if [[ -n "$tag" && "$host" != "ghcr.io" ]]; then
+  if [[ -n "$tag" && ( "$host" == "docker.io" || "$host" == "index.docker.io" ) ]]; then
     alt="ghcr.io/$path:$tag"
     if "$CRANE" digest "$alt" >/dev/null 2>&1; then
       switch_lines+="- \`$img\` also exists as \`$alt\` — maybe switch to GHCR before merging (re-pin the digest if you pin one)"$'\n'
