@@ -31,6 +31,12 @@ spec:
           { name: vector },
           { name: vchord }
         ]
+      # The application role serves reviews under RLS; without an explicit
+      # CONNECT grant the CNPG operator leaves it locked out of the database
+      DATABASE_CONNECT_ROLES: |
+        [
+          { name: kritika_app, type: grant }
+        ]
   prune: true
   sourceRef:
     kind: GitRepository

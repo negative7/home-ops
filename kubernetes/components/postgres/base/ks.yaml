@@ -21,6 +21,7 @@ spec:
       APP: ${APP}
       OWNER: ${DATABASE_OWNER:=${APP}}
       EXTENSIONS: ${q:='}${DATABASE_EXTENSIONS:=}${q:='}
+      CONNECT_ROLES: ${q:='}${DATABASE_CONNECT_ROLES:=}${q:='}
       emptyArray: "[]"
   prune: true
   retryInterval: 2m
