@@ -49,8 +49,11 @@ Node specifics:
 | vinnytsia | SHGS31-1000GS-2 | KXG60ZNV512G KIOXIA, 476GiB |
 
 All nodes share the EPHEMERAL (300GiB system-disk) and `miroir-sda`
-volumes from the base template, and the `10.2.0.0/24` node subnet with
-the `10.2.0.20` VIP.
+volumes from the base template, and the `10.2.0.0/24` node subnet.
+The Kubernetes API endpoint is the Cilium LoadBalancer IP
+`10.2.1.150` (the `kube-system/kube-api` Service, BGP-advertised to
+UniFi), not a Talos VIP; KubePrism on `127.0.0.1:7445` serves kubelet
+and static pods locally.
 
 ## Versions
 

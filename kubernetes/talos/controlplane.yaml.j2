@@ -37,7 +37,7 @@ apiVersion: v1alpha1
 kind: KubeAPIServerConfig
 certExtraSANs:
   - k8s.homelab.internal
-  - 10.2.0.20
+  - 10.2.1.150 # Cilium LB kube-api Service
   - 127.0.0.1 # KubePrism
 extraArgs:
   enable-aggregator-routing: "true"
