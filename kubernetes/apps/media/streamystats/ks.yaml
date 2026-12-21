@@ -11,7 +11,7 @@ spec:
     - ../../../../components/postgres/pass
   dependsOn:
     - name: cnpg-operator
-      namespace: database
+      namespace: cnpg-system
   postBuild:
     substitute:
       APP: *app

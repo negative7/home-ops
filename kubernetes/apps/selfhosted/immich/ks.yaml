@@ -11,9 +11,9 @@ spec:
     - ../../../../components/valkey
   dependsOn:
     - name: cnpg-operator
-      namespace: database
+      namespace: cnpg-system
     - name: barman-cloud-plugin
-      namespace: database
+      namespace: cnpg-system
     - name: kanidm
       namespace: security
   interval: 1h

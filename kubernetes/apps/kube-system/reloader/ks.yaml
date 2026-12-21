@@ -4,11 +4,11 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &appname reloader
-  namespace: &namespace system
+  namespace: &namespace kube-system
 spec:
   targetNamespace: *namespace
   interval: 30m
-  path: "./kubernetes/apps/system/reloader/app"
+  path: "./kubernetes/apps/kube-system/reloader/app"
   prune: true
   sourceRef:
     kind: GitRepository

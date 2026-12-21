@@ -13,5 +13,8 @@ resources:
   - ./gvisor/ks.yaml
   - ./intel-gpu-resource-driver/ks.yaml
   - ./metrics-server/ks.yaml
+  - ./multus/ks.yaml
   - ./reflector/ks.yaml
+  - ./reloader/ks.yaml
   - ./snapshot-controller/ks.yaml
+  - ./spegel/ks.yaml
