@@ -37,7 +37,10 @@ resolves `schematic.yaml` to its schematic ID against the Image
 Factory, renders the cluster, role and node templates through
 `just template` (minijinja with `schematic`, `talos_version` and
 `k8s_version` as variables, then `op inject`), and combines them with
-`talosctl machineconfig patch`.
+`talosctl machineconfig patch`. Passing a secrets bundle as a second
+argument (`render-config <node> <secrets.yaml>`) renders with that
+bundle instead of `op inject`; `validate` uses this to check every node
+without 1Password access.
 All secrets are `op://` references into
 the `talos-root` vault (`home-ops` item) and are only resolved at
 render/apply time — nothing secret is committed.

@@ -30,25 +30,35 @@ apply-cluster *args:
 [doc('Validate every node config with a generated secrets bundle')]
 [script]
 validate:
-    tmp="$(mktemp -d)"
-    trap 'rm -rf "${tmp}"' EXIT
-    talosctl gen secrets -o "${tmp}/secrets.yaml"
-    yq -o=json '.' "${tmp}/secrets.yaml" > "${tmp}/secrets.json"
+    secrets="$(mktemp)"
+    trap 'rm -f "${secrets}"' EXIT
+    talosctl gen secrets --force -o "${secrets}"
     for node_file in "{{ talos_dir }}"/nodes/*/*.yaml.j2; do
         node="$(basename "${node_file}" .yaml.j2)"
-        role="$(basename "$(dirname "${node_file}")")"
-        echo "Validating Talos config for ${node}"
-        minijinja-cli "{{ talos_dir }}/cluster.yaml.j2" \
-            -D "schematic=validate" \
-            -D "talos_version=$(just talos talos-version)" \
-            -D "k8s_version=$(just talos k8s-version)" > "${tmp}/cluster.yaml"
-        minijinja-cli "{{ talos_dir }}/${role}.yaml.j2" \
-            -D "k8s_version=$(just talos k8s-version)" > "${tmp}/${role}.yaml"
-        minijinja-cli "${node_file}" > "${tmp}/node.yaml"
-        # op:// references are placeholders for the real 1Password values, which
-        # talosctl can't decode. Swap them for a throwaway generated bundle
-        # before merging, since machineconfig patch decodes the documents.
-        python3 - "${tmp}/secrets.json" "${tmp}/cluster.yaml" "${tmp}/${role}.yaml" "${tmp}/node.yaml" <<'PY'
+        just talos render-config "${node}" "${secrets}" | talosctl validate --strict --mode metal --config /dev/stdin
+    done
+
+[private]
+[script]
+render-config-with-secrets node secrets:
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "${tmp}"' EXIT
+    role="controlplane"
+    if [[ -f "{{ talos_dir }}/nodes/workers/{{ node }}.yaml.j2" ]]; then
+        role="workers"
+    fi
+    yq -o=json '.' "{{ secrets }}" > "${tmp}/secrets.json"
+    minijinja-cli "{{ talos_dir }}/cluster.yaml.j2" \
+        -D "schematic=$(just talos schematic-id)" \
+        -D "talos_version=$(just talos talos-version)" \
+        -D "k8s_version=$(just talos k8s-version)" > "${tmp}/cluster.yaml"
+    minijinja-cli "{{ talos_dir }}/${role}.yaml.j2" \
+        -D "k8s_version=$(just talos k8s-version)" > "${tmp}/${role}.yaml"
+    minijinja-cli "{{ talos_dir }}/nodes/${role}/{{ node }}.yaml.j2" > "${tmp}/node.yaml"
+    # op:// references are placeholders for the real 1Password values, which
+    # talosctl can't decode. Swap them for the throwaway bundle before merging,
+    # since machineconfig patch decodes the documents.
+    python3 - "${tmp}/secrets.json" "${tmp}/cluster.yaml" "${tmp}/${role}.yaml" "${tmp}/node.yaml" <<'PY'
     import json
     import sys
 
@@ -75,11 +85,9 @@ validate:
             text = text.replace(ref, value)
         open(path, "w").write(text)
     PY
-        talosctl machineconfig patch "${tmp}/cluster.yaml" \
-            -p @"${tmp}/${role}.yaml" \
-            -p @"${tmp}/node.yaml" > "${tmp}/merged.yaml"
-        talosctl validate --strict --mode metal --config "${tmp}/merged.yaml"
-    done
+    talosctl machineconfig patch "${tmp}/cluster.yaml" \
+        -p @"${tmp}/${role}.yaml" \
+        -p @"${tmp}/node.yaml"
 
 [doc('Generate schematic ID from Talos schematic')]
 [script]
@@ -93,7 +101,11 @@ schematic-id:
 
 [doc('Render Talos config for a node')]
 [script]
-render-config node:
+render-config node secrets="":
+    if [[ -n "{{ secrets }}" ]]; then
+        just talos render-config-with-secrets "{{ node }}" "{{ secrets }}"
+        exit 0
+    fi
     export TALOS_VERSION="$(just talos talos-version)"
     export K8S_VERSION="$(just talos k8s-version)"
     export SCHEMATIC="$(just talos schematic-id)"
