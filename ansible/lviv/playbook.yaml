@@ -215,6 +215,29 @@
           notify: Restart Samba
 
         # upsmon on lviv talks to localhost; hass and nut_exporter use 10.2.0.10
+        - name: services | Read NUT upsmon password for the Talos nodes
+          ansible.builtin.shell: "op read 'op://home-cluster/nut/password' < /dev/null"
+          delegate_to: localhost
+          become: false
+          register: nut_upsmon_password_raw
+          check_mode: false
+          changed_when: false
+          no_log: true
+
+        - name: services | NUT upsmon user for the Talos nodes
+          ansible.builtin.blockinfile:
+            path: /etc/nut/upsd.users
+            owner: root
+            group: nut
+            mode: "0640"
+            marker: "# {mark} ANSIBLE MANAGED: talos upsmon"
+            block: |
+              [talos]
+                password = {{ nut_upsmon_password_raw.stdout }}
+                upsmon secondary
+          no_log: true
+          notify: Restart NUT
+
         - name: services | NUT listens on loopback and VLAN20
           ansible.builtin.copy:
             dest: /etc/nut/upsd.conf
