@@ -1,6 +1,6 @@
 ---
 name: reviewing-pull-requests
-description: Review any pull request in this Flux/Talos home-ops repository — Renovate dependency updates (Helm OCI charts, container tags and digests, Talos/Kubernetes upgrades, mise tools, Renovate presets) and manual changes (apps under kubernetes/, docker-compose hosts, Ansible, Forgejo workflows). Establish what changes on deployment and whether this repository relies on the old behavior before recommending a merge.
+description: Review any pull request in this Flux/Talos home-ops repository — Renovate dependency updates (Helm OCI charts, container tags and digests, Talos/Kubernetes upgrades, mise tools, Renovate presets) and manual changes (apps under kubernetes/, docker-compose hosts, Ansible, Forgejo workflows). Establish what changes on deployment and whether this repository relies on the old behavior before recommending a merge. references/rendering.md renders HelmReleases with flate; references/registry.md reads images and OCI charts with crane.
 ---
 
 <!-- markdownlint-disable MD013 -->
@@ -10,6 +10,8 @@ description: Review any pull request in this Flux/Talos home-ops repository — 
 Determine **what changes on deployment and whether this repository relies on the old behavior**. Flux reconciles `kubernetes/` changes shortly after merge, and doco-cd redeploys `docker/<host>/` changes. The repository's documented conventions stay authoritative; this skill only adds the review procedure. Do not restate or override them, and do not flag a documented convention as a finding.
 
 Use the sections that fit the pull request. Sections 1, 2 and 4 are the dependency-update procedure: on a Renovate PR they are the core of the review; on a manual PR they apply only where the change adopts a new dependency, chart or image. Sections 3, 5, 6 and 7 apply to every pull request.
+
+The review runner provides `read_file`, `load_skill` and `run`, with `curl`, `find`, `gh`, `grep` and `jq`, plus the tools `.kritika.yaml` declares (`flate`, `crane`). It has no MCP client and no cluster access, and its checkout has no git history. `references/rendering.md` carries the flate commands; `references/registry.md` carries the crane ones.
 
 ## 1. Identify the update and its footprint
 
@@ -27,23 +29,25 @@ On a Renovate PR, before any other judgment, check that the PR does not violate 
 - `.renovate/autoMerge.json5` excludes core infrastructure (forgejo, cilium, coredns, cloudnative-pg, postgres, kanidm/kaniop, miroir, kopiur, flux, siderolabs, Kubernetes components, envoy, spegel, multus, cert-manager, trust-manager, external-secrets, 1password, tuppr) from patch automerge. A PR touching these needs real review even when it is a patch.
 - A stale PR may predate a rule change. Re-read the current config rather than trusting the PR's labels (`type/major|minor|patch`).
 
-## 3. Use rendered evidence first
+## 3. Read the rendered change
 
-This repo runs konflate (`kubernetes/apps/flux-system/konflate`). Prefer render evidence already in the review corpus or exposed by configured read-only tools over reading the one-line git diff:
+The rendered resources, not the one-line git diff, determine most Helm/Flux compatibility risks. When a chart version or a HelmRelease's values change, render the changed HelmRelease with this repository's values using `flate`:
 
+- `flate build hr <name> --path kubernetes/apps/<namespace> --no-progress`. Use the whole tree (`--path kubernetes/apps`) only when a cross-namespace `dependsOn` blocks the named render; `references/rendering.md` has the commands and the caveats.
 - Look at affected resources, image changes, removals, immutable-field changes, RBAC, `suspend`/`prune` changes and render errors.
-- When `flate` is available in the review runner and no konflate render covers the change, render the changed HelmRelease yourself: `flate build hr <name> --path kubernetes/apps/<namespace> --no-progress` (the whole tree only when a cross-namespace `dependsOn` blocks the named render). A render that fails on an input the change does not touch is not a finding on the changed line.
+- A render failure the change caused is a finding on the changed line. A failure in an input the change does not touch, or a source the render could not fetch, says nothing about the change: record it as unverified evidence. One unrelated render error is not proof the upgraded chart fails.
 - Chart defaults, templates, selectors and labels can change the rendered manifests while the git diff looks trivial.
-- If there is no render for the PR, say **unverified**. Never say "unchanged" or "safe" without one.
-- Renders may omit CRDs and Secret data. Their absence is not evidence of no change, and one unrelated render error is not proof the upgraded chart fails.
+- If there is no render for the changed chart or values, say **unverified**. Never say "unchanged" or "safe" without one.
+- Renders may omit CRDs and Secret data. Their absence is not evidence of no change.
+- Konflate (`kubernetes/apps/flux-system/konflate`) is deployed for local work, but the review runner cannot reach it: do not cite konflate evidence you did not get.
 - Use only tools actually available to you. This skill grants no shell, cluster or write access, and you must not claim to have run anything you did not.
 
 ## 4. Verify upstream changes
 
 Start from the PR's release notes, but inspect upstream when they are absent or truncated, for major or 0.x-minor bumps, for jumps across several versions, and for anything with material runtime change. Expect real upstream evidence, not only the Renovate description.
 
-- **OCI chart:** find the source via the app's `ocirepository.yaml`. For `ghcr.io/home-operations/charts-mirror/<chart>`, use that mirror's metadata to find the real chart. If `appVersion` changed, read the application's release notes too.
-- **Container image:** resolve upstream from the image owner or `org.opencontainers.image.source`. For `ghcr.io/home-operations/*`, check `home-operations/containers`.
+- **OCI chart:** find the source via the app's `ocirepository.yaml`. For `ghcr.io/home-operations/charts-mirror/<chart>`, use that mirror's metadata to find the real chart. If `appVersion` changed, read the application's release notes too. `crane config <chart>:<version>` prints the chart's metadata at the old and new tag; the layer-extraction fallback is in `references/registry.md`.
+- **Container image:** resolve upstream from the image owner or `org.opencontainers.image.source`. For `ghcr.io/home-operations/*`, check `home-operations/containers`. `crane config` reads the image's `created`, `revision` and source labels.
 - Read every intermediate release for a major bump or a jump across several versions: breaking changes land in the middle.
 - A repository that publishes many charts prefixes its release tags with the chart name (`<chart>-1.2.3`, not `v1.2.3`). When a release is not found, list the releases and look for the chart name.
 - A digest-only update moved no version. Say whether the tag was rebuilt, and compare the old and new digests' `created` and `revision` metadata when available.
