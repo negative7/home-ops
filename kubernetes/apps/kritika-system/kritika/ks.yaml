@@ -9,9 +9,9 @@ spec:
     - ../../../../components/postgres/pass
   dependsOn:
     - name: cnpg-operator
-      namespace: database
+      namespace: cnpg-system
     - name: barman-cloud-plugin
-      namespace: database
+      namespace: cnpg-system
     # Applies the shared cluster and the application role this app connects as.
     - name: cnpg-cluster
       namespace: database

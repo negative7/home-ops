@@ -1,6 +1,7 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
-# Instances: anything in the database namespace (operator, barman plugin, pooler, replication),
+# Instances: anything in the database namespace (pooler, replication) or cnpg-system
+# (operator, barman plugin),
 # direct (`postgres/pass`) consumers on 5432, and Prometheus on the exporter port.
 # Add new direct consumers here.
 apiVersion: cilium.io/v2
@@ -16,6 +17,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: database
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cnpg-system
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: media
@@ -53,6 +56,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: database
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cnpg-system
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: selfhosted

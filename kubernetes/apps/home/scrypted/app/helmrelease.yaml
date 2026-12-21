@@ -23,7 +23,7 @@ spec:
             k8s.v1.cni.cncf.io/networks: |
               [{
                 "name": "multus-iot",
-                "namespace": "network",
+                "namespace": "kube-system",
                 "ips": ["10.0.4.21/24"],
                 "mac": "02:5c:72:00:04:15"
               }]

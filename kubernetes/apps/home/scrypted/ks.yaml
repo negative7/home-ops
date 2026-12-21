@@ -22,7 +22,7 @@ spec:
     - name: kopiur
       namespace: system
     - name: multus-networks
-      namespace: network
+      namespace: kube-system
   components:
     - ../../../../components/gpu
     - ../../../../components/kopiur/backup
