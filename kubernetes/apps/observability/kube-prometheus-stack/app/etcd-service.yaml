@@ -1,0 +1,20 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kube-etcd
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: kube-etcd
+spec:
+  # Metrics-only: no VIP needed, the ServiceMonitor scrapes the endpoints directly
+  clusterIP: None
+  # The apiserver static pods are hostNetwork, so this selector resolves to the
+  # control plane node IPs, where Talos runs etcd with listen-metrics-urls 2381
+  selector:
+    component: kube-apiserver
+  ports:
+    - name: http-metrics
+      port: 2381
+      targetPort: 2381
+      protocol: TCP
