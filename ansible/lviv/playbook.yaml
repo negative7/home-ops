@@ -220,6 +220,7 @@
           delegate_to: localhost
           become: false
           register: nut_upsmon_password_raw
+          check_mode: false
           changed_when: false
           no_log: true
 
