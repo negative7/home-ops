@@ -21,7 +21,7 @@ entry point is [`../bootstrap/`](../bootstrap/README.md).
 - `schematic.yaml` — Image Factory schematic (extensions, kernel
   args); its schematic ID is resolved live at render time and
   templated into the installer image reference in `cluster.yaml.j2`.
-- `mod.just` — `render-config`, `apply-node`/`apply-cluster`,
+- `mod.just` — `render-config`, `validate`, `apply-node`/`apply-cluster`,
   `gen-schematic-id`, `download-image`,
   `upgrade-node`/`upgrade-k8s`, `reset-node`/`reset-cluster`.
 
@@ -76,6 +76,7 @@ not restate them.
 
 ```sh
 just talos render-config <node>   # render a node's full machine config
+just talos validate              # validate all node configs with throwaway secrets
 just talos apply-node <node>      # render and apply (talosctl apply-config)
 just talos apply-cluster          # apply to all nodes, one at a time
 just talos upgrade-node <node>    # upgrade Talos using the node's image

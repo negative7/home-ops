@@ -27,6 +27,60 @@ apply-cluster *args:
       just talos apply-node ${node} {{ args }}
     done
 
+[doc('Validate every node config with a generated secrets bundle')]
+[script]
+validate:
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "${tmp}"' EXIT
+    talosctl gen secrets -o "${tmp}/secrets.yaml"
+    yq -o=json '.' "${tmp}/secrets.yaml" > "${tmp}/secrets.json"
+    for node_file in "{{ talos_dir }}"/nodes/*/*.yaml.j2; do
+        node="$(basename "${node_file}" .yaml.j2)"
+        role="$(basename "$(dirname "${node_file}")")"
+        just log info "Validating Talos config" "node" "${node}"
+        minijinja-cli "{{ talos_dir }}/cluster.yaml.j2" \
+            -D "schematic=validate" \
+            -D "talos_version=$(just talos talos-version)" \
+            -D "k8s_version=$(just talos k8s-version)" > "${tmp}/cluster.yaml"
+        minijinja-cli "{{ talos_dir }}/${role}.yaml.j2" \
+            -D "k8s_version=$(just talos k8s-version)" > "${tmp}/${role}.yaml"
+        minijinja-cli "${node_file}" > "${tmp}/node.yaml"
+        # op:// references are placeholders for the real 1Password values, which
+        # talosctl can't decode. Swap them for a throwaway generated bundle
+        # before merging, since machineconfig patch decodes the documents.
+        python3 - "${tmp}/secrets.json" "${tmp}/cluster.yaml" "${tmp}/${role}.yaml" "${tmp}/node.yaml" <<'PY'
+    import json
+    import sys
+
+    secrets = json.load(open(sys.argv[1]))
+    values = {
+        "op://talos-root/home-ops/MACHINE_CA_CRT": secrets["certs"]["os"]["crt"],
+        "op://talos-root/home-ops/MACHINE_CA_KEY": secrets["certs"]["os"]["key"],
+        "op://talos-root/home-ops/MACHINE_TOKEN": secrets["trustdinfo"]["token"],
+        "op://talos-root/home-ops/CLUSTER_CA_CRT": secrets["certs"]["k8s"]["crt"],
+        "op://talos-root/home-ops/CLUSTER_CA_KEY": secrets["certs"]["k8s"]["key"],
+        "op://talos-root/home-ops/CLUSTER_TOKEN": secrets["secrets"]["bootstraptoken"],
+        "op://talos-root/home-ops/CLUSTER_AGGREGATORCA_CRT": secrets["certs"]["k8saggregator"]["crt"],
+        "op://talos-root/home-ops/CLUSTER_AGGREGATORCA_KEY": secrets["certs"]["k8saggregator"]["key"],
+        "op://talos-root/home-ops/CLUSTER_ETCD_CA_CRT": secrets["certs"]["etcd"]["crt"],
+        "op://talos-root/home-ops/CLUSTER_ETCD_CA_KEY": secrets["certs"]["etcd"]["key"],
+        "op://talos-root/home-ops/CLUSTER_SERVICEACCOUNT_KEY": secrets["certs"]["k8sserviceaccount"]["key"],
+        "op://talos-root/home-ops/CLUSTER_ID": secrets["cluster"]["id"],
+        "op://talos-root/home-ops/CLUSTER_SECRET": secrets["cluster"]["secret"],
+        "op://talos-root/home-ops/CLUSTER_SECRETBOX_KEY3": secrets["secrets"]["secretboxencryptionsecret"],
+    }
+    for path in sys.argv[2:]:
+        text = open(path).read()
+        for ref, value in values.items():
+            text = text.replace(ref, value)
+        open(path, "w").write(text)
+    PY
+        talosctl machineconfig patch "${tmp}/cluster.yaml" \
+            -p @"${tmp}/${role}.yaml" \
+            -p @"${tmp}/node.yaml" > "${tmp}/merged.yaml"
+        talosctl validate --strict --mode metal --config "${tmp}/merged.yaml"
+    done
+
 [doc('Generate schematic ID from Talos schematic')]
 [script]
 gen-schematic-id:
