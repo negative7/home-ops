@@ -30,6 +30,11 @@ apply-cluster *args:
 [doc('Generate schematic ID from Talos schematic')]
 [script]
 gen-schematic-id:
+    just talos schematic-id
+
+[private]
+[script]
+schematic-id:
     curl -sX POST --data-binary "@{{ talos_dir }}/schematic.yaml" "https://factory.talos.dev/schematics" | jq -r '.id'
 
 [doc('Render Talos config for a node')]
@@ -37,11 +42,12 @@ gen-schematic-id:
 render-config node:
     export TALOS_VERSION="$(just talos talos-version)"
     export K8S_VERSION="$(just talos k8s-version)"
+    export SCHEMATIC="$(just talos schematic-id)"
     role="controlplane"
     if [[ -f "{{ talos_dir }}/nodes/workers/{{ node }}.yaml.j2" ]]; then
         role="workers"
     fi
-    talosctl machineconfig patch <(just template "{{ talos_dir }}/cluster.yaml.j2" -D "talos_version=${TALOS_VERSION}" -D "k8s_version=${K8S_VERSION}") \
+    talosctl machineconfig patch <(just template "{{ talos_dir }}/cluster.yaml.j2" -D "schematic=${SCHEMATIC}" -D "talos_version=${TALOS_VERSION}" -D "k8s_version=${K8S_VERSION}") \
         -p @<(just template "{{ talos_dir }}/${role}.yaml.j2" -D "talos_version=${TALOS_VERSION}" -D "k8s_version=${K8S_VERSION}") \
         -p @<(just template "{{ talos_dir }}/nodes/${role}/{{ node }}.yaml.j2")
 
@@ -74,12 +80,13 @@ upgrade-node node:
 
 [doc('Download Talos machine image')]
 [script]
-download-image version schematic:
+download-image version:
+    schematic="$(just talos schematic-id)"
     gum spin --title "Downloading Talos {{ version }} ..." --
     curl -sfL --remove-on-error --retry 5 --retry-delay 5 --retry-all-errors
-        -o "{{ talos_dir }}/talos-{{ version }}-{{ replace_regex(schematic, '^(.{8}).*', '$1') }}.iso"
-        "https://factory.talos.dev/image/{{ schematic }}/{{ version }}/metal-amd64.iso"
-    just log info "Downloaded Talos" version "{{ version }}" schematic "{{ schematic }}"
+        -o "{{ talos_dir }}/talos-{{ version }}-${schematic:0:8}.iso"
+        "https://factory.talos.dev/image/${schematic}/{{ version }}/metal-amd64.iso"
+    just log info "Downloaded Talos" version "{{ version }}" schematic "$schematic"
 
 [doc('Fetch Talos version from configuration')]
 [private]
