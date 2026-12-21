@@ -77,6 +77,9 @@ spec:
           peerConfigRef:
             name: l3-bgp-peer-config
 ---
+# Canonical Kubernetes API endpoint: k8s.homelab.internal resolves here. Cilium
+# announces the /32 over BGP so it is reachable from every VLAN; externalTrafficPolicy
+# Local keeps the source IP and only announces from nodes running the apiserver.
 apiVersion: v1
 kind: Service
 metadata:

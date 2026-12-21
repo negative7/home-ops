@@ -20,7 +20,7 @@ spec:
     - dnsName: k8s.homelab.internal
       recordType: A
       targets:
-        - "10.2.0.20"
+        - "10.2.1.150"
     - dnsName: kyiv.homelab.internal
       recordType: A
       targets:

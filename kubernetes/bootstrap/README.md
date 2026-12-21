@@ -44,7 +44,8 @@ source of truth.
 2. `kubernetes` — bootstrap etcd on the controller, retrying until the
    API server reports `AlreadyExists`.
 3. `kubeconfig "node"` — fetch a kubeconfig pointed directly at the
-   controller, because the Cilium VIP does not exist yet.
+   controller, because the Cilium load-balanced API endpoint does not
+   exist yet.
 4. Readiness — wait until the nodes register (they only become `Ready`
    once the CNI is healthy).
 5. `resources` — apply the pre-Flux manifests (the 1Password Connect

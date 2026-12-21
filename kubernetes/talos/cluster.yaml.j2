@@ -50,14 +50,11 @@ vlanID: 770
 parent: eno1
 mtu: 1500
 ---
-apiVersion: v1alpha1
-kind: Layer2VIPConfig
-name: 10.2.0.20
-link: eno1
----
+# The API endpoint (k8s.homelab.internal) is the Cilium LoadBalancer IP 10.2.1.150
+# (kube-system/kube-api Service, BGP-advertised to UniFi), not a Talos VIP.
 apiVersion: v1alpha1
 kind: StaticHostConfig
-name: 10.2.0.20
+name: 10.2.1.150
 hostnames:
   - k8s.homelab.internal
 ---
