@@ -201,6 +201,18 @@ apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
 ---
+# The UPS is attached to lviv, which runs the NUT primary upsmon. The nodes are
+# secondaries: on a critical UPS event (on battery + low battery, or a forced
+# shutdown from the primary) they power off cleanly before lviv goes down.
+apiVersion: v1alpha1
+kind: ExtensionServiceConfig
+name: nut-client
+configFiles:
+  - content: |
+      MONITOR BackUps@10.2.0.10 1 op://home-cluster/nut/username op://home-cluster/nut/password secondary
+      SHUTDOWNCMD "/sbin/poweroff"
+    mountPath: /usr/local/etc/nut/upsmon.conf
+---
 apiVersion: v1alpha1
 kind: VolumeConfig
 name: EPHEMERAL

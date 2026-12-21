@@ -60,6 +60,14 @@ The Kubernetes API endpoint is the Cilium LoadBalancer IP
 UniFi), not a Talos VIP; KubePrism on `127.0.0.1:7445` serves kubelet
 and static pods locally.
 
+## UPS shutdown
+
+`cluster.yaml.j2` configures the `nut-client` extension service: each node
+monitors lviv's NUT server (`BackUps@10.2.0.10`) as a secondary and runs
+`/sbin/poweroff` on a critical UPS event. Credentials are
+`op://home-cluster/nut/{username,password}`; the matching `[talos]` user in
+lviv's `/etc/nut/upsd.users` is managed by `ansible/lviv`.
+
 ## Versions
 
 Versions are pinned in `version.yaml` (`talos_version`,
