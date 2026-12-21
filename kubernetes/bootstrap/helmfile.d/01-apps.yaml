@@ -4,6 +4,7 @@
 helmDefaults:
   cleanupOnFail: true
   wait: true
+  createNamespace: true
   waitForJobs: true
 
 bases:
