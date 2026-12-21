@@ -6,8 +6,8 @@ set shell := ['bash', '-euo', 'pipefail', '-c']
 
 kubernetes_dir := justfile_dir() + '/kubernetes'
 bootstrap_dir := kubernetes_dir + '/bootstrap'
-controller := `talosctl config info --output json | jq --raw-output '.endpoints[]' | shuf -n 1`
-nodes := "kharkiv dnipro vinnytsia"
+controller := `talosctl config info -o yaml | yq -r -e '.endpoints[0]'`
+nodes := `talosctl config info -o yaml | yq -r -e '.nodes | join (" ")'`
 
 [private]
 [script]
@@ -16,7 +16,7 @@ default:
 
 [doc('Bootstrap Cluster')]
 [script]
-cluster: talos kubernetes (kubeconfig "node") wait namespaces resources crds apps kubeconfig
+cluster: talos kubernetes (kubeconfig "node") resources crds apps kubeconfig
 
 [private]
 [script]
@@ -54,9 +54,22 @@ kubeconfig lb="cilium":
       fi
     fi
 
+# Wait until every apiserver answers /readyz. Helm and kubectl calls after this stage are not retried.
 [private]
 [script]
-wait:
+api-ready:
+    just log info "Running stage..." "stage" "$(basename "$0")"
+    for n in {{ nodes }}; do
+      until [[ "$(curl -ks -o /dev/null -w '%{http_code}' --connect-timeout 2 "https://${n}:6443/readyz")" == "200" ]]; do
+        just log info "Waiting for kube-apiserver. Retrying in 5 seconds..." "stage" "$(basename "$0")" "node" "$n"
+        sleep 5
+      done
+    done
+
+# Wait until every node registers as Ready=False. They only become Ready=True once the CNI is healthy.
+[private]
+[script]
+nodes-ready:
     just log info "Running stage..." "stage" "$(basename "$0")"
     if ! kubectl wait nodes --for=condition=Ready=True --all --timeout=10s &>/dev/null; then
       until kubectl wait nodes --for=condition=Ready=False --all --timeout=10s &>/dev/null; do
@@ -67,25 +80,15 @@ wait:
 
 [private]
 [script]
-namespaces:
+resources: api-ready nodes-ready
     just log info "Running stage..." "stage" "$(basename "$0")"
-    find "{{ kubernetes_dir }}/apps" -mindepth 1 -maxdepth 1 -type d -printf "%f\n" | while IFS= read -r ns; do
-      if ! kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply --server-side -f -; then
-        just log fatal "Failed to apply namespace" "stage" "create_namespaces" "namespace" "$ns"
-      fi
-    done
-
-[private]
-[script]
-resources:
-    just log info "Running stage..." "stage" "$(basename "$0")"
-    if ! just template "{{ bootstrap_dir }}/resources.yaml.j2" | kubectl apply --server-side -f -; then
+    if ! kustomize build "{{ bootstrap_dir }}/kustomize" | just template - | kubectl apply --server-side --force-conflicts -f -; then
       just log fatal "Failed to apply resources" "stage" "$(basename "$0")"
     fi;
 
 [private]
 [script]
-crds:
+crds: api-ready nodes-ready
     just log info "Running stage..." "stage" "$(basename "$0")"
     if ! helmfile -f "{{ bootstrap_dir }}/helmfile.d/00-crds.yaml" template -q | yq ea -e 'select(.kind == "CustomResourceDefinition")' | kubectl apply --server-side --field-manager bootstrap --force-conflicts -f -; then
       just log fatal "Failed to apply crds" "stage" "$(basename "$0")"
