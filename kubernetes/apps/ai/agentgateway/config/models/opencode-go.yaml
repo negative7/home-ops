@@ -23,11 +23,11 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
-  name: opencode-go-deepseek-v4.1-flash-1214
+  name: opencode-go-deepseek-v4.1-flash
 spec:
   baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
   match:
-    model: opencode-go/deepseek-v4.1-flash-1214
+    model: opencode-go/deepseek-v4.1-flash
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
