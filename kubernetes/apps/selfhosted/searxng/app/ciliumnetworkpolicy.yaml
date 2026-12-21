@@ -20,3 +20,13 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+  egress:
+    - # Valkey for the limiter (egress label internet denies the rest of the cluster)
+      toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: searxng-valkey
+            app.kubernetes.io/controller: valkey
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP

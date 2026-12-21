@@ -26,10 +26,11 @@ spec:
           app:
             image:
               repository: ghcr.io/searxng/searxng
-              tag: 2026.10.27-ef7bae9dd@sha256:64936ab0847aae6494d37edf688ce792b262e8467d48ad844c0bf3f899a45249
+              tag: 2026.12.18-8a0c3b7db@sha256:c56574672d8a6564fa94ce4ee85e613822411bdf161bb74bcd3338561072af5a
             env:
               SEARXNG_BASE_URL: https://searxng.negative7.com
               SEARXNG_PORT: &port 8080
+              SEARXNG_VALKEY_URL: redis://searxng-valkey.selfhosted.svc.cluster.local:6379
             envFrom:
               - secretRef:
                   name: searxng-secret
@@ -70,6 +71,9 @@ spec:
         globalMounts:
           - path: /etc/searxng/settings.yml
             subPath: settings.yaml
+            readOnly: true
+          - path: /etc/searxng/limiter.toml
+            subPath: limiter.toml
             readOnly: true
       tmpfs:
         type: emptyDir

@@ -5,8 +5,13 @@ kind: Kustomization
 metadata:
   name: searxng
 spec:
+  components:
+    - ../../../../components/valkey
   interval: 1h
   path: "./kubernetes/apps/selfhosted/searxng/app"
+  postBuild:
+    substitute:
+      APP: searxng
   prune: true
   sourceRef:
     kind: GitRepository

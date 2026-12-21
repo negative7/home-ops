@@ -11,6 +11,7 @@ configMapGenerator:
   - name: searxng-config
     files:
       - ./resources/settings.yaml
+      - ./resources/limiter.toml
 generatorOptions:
   disableNameSuffixHash: true
   annotations:
