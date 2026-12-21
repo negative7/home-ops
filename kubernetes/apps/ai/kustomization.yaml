@@ -19,3 +19,4 @@ resources:
   - ./mcp-unifi-network/ks.yaml
   - ./mcp-victoria-logs/ks.yaml
   - ./memini/ks.yaml
+  - ./open-webui/ks.yaml
