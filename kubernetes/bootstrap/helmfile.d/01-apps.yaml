@@ -52,12 +52,20 @@ releases:
     needs:
       - kube-system/cilium
 
+  - name: spegel
+    namespace: system
+    values:
+      - templates/values.yaml.gotmpl
+    needs:
+      - kube-system/coredns
+
   - name: cert-manager
     namespace: cert-manager
     values:
       - templates/values.yaml.gotmpl
     needs:
       - kube-system/coredns
+      - system/spegel
 
   - name: external-secrets
     namespace: external-secrets
