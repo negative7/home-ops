@@ -1,0 +1,87 @@
+# Talos
+
+Machine configuration for the three control-plane nodes
+(kharkiv, dnipro, vinnytsia), rendered with Talos v1.14 config documents
+and patched per node. Recipes live in [`mod.just`](mod.just); bootstrap
+entry point is [`../bootstrap/`](../bootstrap/README.md).
+
+- `cluster.yaml.j2` — base configuration applied to every node:
+  legacy `MachineConfig` documents plus the shared v1alpha1 documents
+  (network, kernel modules, sysctls, kubelet).
+- `controlplane.yaml.j2` — control-plane role layer: CA keys,
+  aggregatorCA, etcd and serviceAccount in the legacy document, plus
+  the control-plane-only v1alpha1 documents (apiserver, scheduler,
+  CCM-disabled components).
+- `nodes/controlplane/<node>.yaml.j2` — per-node patch: machine type,
+  install disk, hostname, Miroir storage and GPU labels (all nodes),
+  data volume.
+- `version.yaml` — `talos_version` / `k8s_version` pins (Renovate
+  annotated), templated into the installer and component images at
+  render time.
+- `schematic.yaml` — Image Factory schematic (extensions, kernel
+  args); the resolved schematic ID is baked into the installer image
+  reference in `cluster.yaml.j2`.
+- `mod.just` — `render-config`, `apply-node`/`apply-cluster`,
+  `gen-schematic-id`, `download-image`,
+  `upgrade-node`/`upgrade-k8s`, `reset-node`/`reset-cluster`.
+
+## Rendering
+
+```sh
+just talos render-config <node>   # full machine config to stdout
+```
+
+`render-config` selects the role layer by node file location
+(`nodes/controlplane/` by default, `nodes/workers/` when present),
+renders the cluster, role and node templates through `just template`
+(minijinja with `talos_version`/`k8s_version` from `version.yaml`, then
+`op inject`), and combines them with `talosctl machineconfig patch`.
+All secrets are `op://` references into
+the `talos-root` vault (`home-ops` item) and are only resolved at
+render/apply time — nothing secret is committed.
+
+Node specifics:
+
+| Node | Install disk | Data disk (`miroir-data`) |
+| --- | --- | --- |
+| dnipro | CT1000MX500SSD1 | SPCC M.2 PCIe SSD, 920GiB |
+| kharkiv | CT1000MX500SSD1 | KXG60ZNV512G KIOXIA, 476GiB |
+| vinnytsia | SHGS31-1000GS-2 | KXG60ZNV512G KIOXIA, 476GiB |
+
+All nodes share the EPHEMERAL (300GiB system-disk) and `miroir-sda`
+volumes from the base template, and the `10.2.0.0/24` node subnet with
+the `10.2.0.20` VIP.
+
+## Versions
+
+- Talos installer: `v1.14.8` (schematic
+  `8fac0a83875f7974cd04859e436d5d6ca048f4658cab185ced07c39b9cbc099e`).
+  Regenerate with `just talos gen-schematic-id` after editing
+  `schematic.yaml`, and update the installer reference to match.
+- Kubernetes components (kubelet, apiserver, controller-manager,
+  kube-proxy, scheduler): `v1.37.4`, from `k8s_version` in
+  `version.yaml`.
+- Keep `talosctl`/`kubectl` in `.mise.toml` in step with these versions;
+  upgrades roll out node by node via tuppr (`system-upgrade` namespace),
+  not by applying configs by hand.
+
+## Commands
+
+```sh
+just talos render-config <node>   # render a node's full machine config
+just talos apply-node <node>      # render and apply (talosctl apply-config)
+just talos apply-cluster          # apply to all nodes, one at a time
+just talos upgrade-node <node>    # upgrade Talos using the node's image
+just talos upgrade-k8s <version>  # upgrade Kubernetes on the cluster
+just talos download-image <version> <schematic>  # metal ISO from Image Factory
+just talos gen-schematic-id       # resolved schematic ID for schematic.yaml
+```
+
+Preview before applying: render and dry-run against a node, e.g.
+`talosctl -n <node> apply-config --dry-run -f <(just talos render-config <node>)`.
+
+On Windows, `apply-node`/`render-config` break (process substitution
+with the Windows `talosctl`); render with `minijinja-cli | op inject` to
+a temp file instead. Use bare node hostnames (`kharkiv`, `dnipro`,
+`vinnytsia`) for `talosctl` endpoints; the FQDN is not in the apid
+certificate.

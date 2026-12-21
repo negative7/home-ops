@@ -7,7 +7,7 @@ description: Review any pull request in this Flux/Talos home-ops repository — 
 
 # Reviewing pull requests in home-ops
 
-Determine **what changes on deployment and whether this repository relies on the old behavior**. Flux reconciles `kubernetes/` changes shortly after merge, and doco-cd redeploys `docker/<host>/` changes. `AGENTS.md` stays authoritative for repository conventions; this skill only adds the review procedure. Do not restate or override it, and do not flag a documented convention as a finding.
+Determine **what changes on deployment and whether this repository relies on the old behavior**. Flux reconciles `kubernetes/` changes shortly after merge, and doco-cd redeploys `docker/<host>/` changes. The repository's documented conventions stay authoritative; this skill only adds the review procedure. Do not restate or override them, and do not flag a documented convention as a finding.
 
 Use the sections that fit the pull request. Sections 1, 2 and 4 are the dependency-update procedure: on a Renovate PR they are the core of the review; on a manual PR they apply only where the change adopts a new dependency, chart or image. Sections 3, 5, 6 and 7 apply to every pull request.
 
@@ -40,7 +40,7 @@ This repo runs konflate (`kubernetes/apps/flux-system/konflate`). Prefer render 
 
 ## 4. Verify upstream changes
 
-Start from the PR's release notes, but inspect upstream when they are absent or truncated, for major or 0.x-minor bumps, for jumps across several versions, and for anything with material runtime change. `AGENTS.md` expects real upstream evidence, not only the Renovate description.
+Start from the PR's release notes, but inspect upstream when they are absent or truncated, for major or 0.x-minor bumps, for jumps across several versions, and for anything with material runtime change. Expect real upstream evidence, not only the Renovate description.
 
 - **OCI chart:** find the source via the app's `ocirepository.yaml`. For `ghcr.io/home-operations/charts-mirror/<chart>`, use that mirror's metadata to find the real chart. If `appVersion` changed, read the application's release notes too.
 - **Container image:** resolve upstream from the image owner or `org.opencontainers.image.source`. For `ghcr.io/home-operations/*`, check `home-operations/containers`.
