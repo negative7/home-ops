@@ -1,0 +1,134 @@
+---
+machine:
+  ca:
+    crt: op://talos-root/home-ops/MACHINE_CA_CRT
+    key: op://talos-root/home-ops/MACHINE_CA_KEY
+cluster:
+  ca:
+    crt: op://talos-root/home-ops/CLUSTER_CA_CRT
+    key: op://talos-root/home-ops/CLUSTER_CA_KEY
+  aggregatorCA:
+    crt: op://talos-root/home-ops/CLUSTER_AGGREGATORCA_CRT
+    key: op://talos-root/home-ops/CLUSTER_AGGREGATORCA_KEY
+  etcd:
+    advertisedSubnets:
+      - 10.2.0.0/24
+    ca:
+      crt: op://talos-root/home-ops/CLUSTER_ETCD_CA_CRT
+      key: op://talos-root/home-ops/CLUSTER_ETCD_CA_KEY
+    extraArgs:
+      auto-compaction-mode: revision
+      auto-compaction-retention: "10000"
+      election-timeout: "5000"
+      heartbeat-interval: "500"
+      listen-metrics-urls: http://0.0.0.0:2381
+      snapshot-count: "5000"
+  serviceAccount:
+    key: op://talos-root/home-ops/CLUSTER_SERVICEACCOUNT_KEY
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+# KubeNodeConfig does not add the control-plane role label the way .machine.nodeLabels did,
+# and without .cluster.allowSchedulingOnControlPlanes no NoSchedule taint is added either
+labels:
+  node-role.kubernetes.io/control-plane: ""
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+certExtraSANs:
+  - k8s.homelab.internal
+  - 10.2.0.20
+  - 127.0.0.1 # KubePrism
+extraArgs:
+  enable-aggregator-routing: "true"
+  feature-gates: HPAScaleToZero=true
+  runtime-config: admissionregistration.k8s.io/v1beta1=true
+image: registry.k8s.io/kube-apiserver:{{ k8s_version }}
+---
+# KubeAPIServerConfig does not inject the default Node/RBAC authorizers like .cluster.apiServer did
+apiVersion: v1alpha1
+kind: KubeAuthorizerConfig
+name: node
+type: Node
+---
+apiVersion: v1alpha1
+kind: KubeAuthorizerConfig
+name: rbac
+type: RBAC
+---
+apiVersion: v1alpha1
+kind: KubeAuditPolicyConfig
+configuration:
+  apiVersion: audit.k8s.io/v1
+  kind: Policy
+  rules:
+    - level: Metadata
+---
+apiVersion: v1alpha1
+kind: KubeAuthenticationConfig
+configuration:
+  anonymous:
+    conditions:
+      - path: /livez
+      - path: /readyz
+      - path: /healthz
+    enabled: true
+  jwt: []
+---
+# key3 replaced the leaked key2 on 2026-10-21; identity stays as a read fallback
+apiVersion: v1alpha1
+kind: KubeEtcdEncryptionConfig
+config:
+  resources:
+    - providers:
+        - secretbox:
+            keys:
+              - name: key3
+                secret: op://talos-root/home-ops/CLUSTER_SECRETBOX_KEY3
+        - identity: {}
+      resources:
+        - secrets
+---
+apiVersion: v1alpha1
+kind: KubeControllerManagerConfig
+extraArgs:
+  bind-address: 0.0.0.0
+  feature-gates: HPAScaleToZero=true
+image: registry.k8s.io/kube-controller-manager:{{ k8s_version }}
+---
+apiVersion: v1alpha1
+kind: KubeCoreDNSConfig
+enabled: false
+---
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+image: registry.k8s.io/kube-proxy:{{ k8s_version }}
+---
+apiVersion: v1alpha1
+kind: KubeSchedulerConfig
+config:
+  profiles:
+    - schedulerName: default-scheduler
+      plugins:
+        score:
+          disabled:
+            - name: ImageLocality
+      pluginConfig:
+        - name: PodTopologySpread
+          args:
+            defaultingType: List
+            defaultConstraints:
+              - maxSkew: 1
+                topologyKey: kubernetes.io/hostname
+                whenUnsatisfiable: ScheduleAnyway
+extraArgs:
+  bind-address: 0.0.0.0
+image: registry.k8s.io/kube-scheduler:{{ k8s_version }}
+---
+apiVersion: v1alpha1
+kind: KubeTalosAPIAccessConfig
+allowedRoles:
+  - os:admin
+allowedKubernetesNamespaces:
+  - system-upgrade
