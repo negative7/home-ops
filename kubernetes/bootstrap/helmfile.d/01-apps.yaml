@@ -51,17 +51,34 @@ releases:
     needs:
       - kube-system/cilium
 
+  - name: spegel
+    namespace: system
+    values:
+      - templates/values.yaml.gotmpl
+    needs:
+      - kube-system/coredns
+
   - name: cert-manager
     namespace: cert-manager
     values:
       - templates/values.yaml.gotmpl
     needs:
       - kube-system/coredns
+      - system/spegel
+
+  - name: cert-manager-webhook-ovh
+    namespace: cert-manager
+    values:
+      - templates/values.yaml.gotmpl
+    needs:
+      - cert-manager/cert-manager
 
   - name: external-secrets
     namespace: external-secrets
     values:
       - templates/values.yaml.gotmpl
+    needs:
+      - cert-manager/cert-manager-webhook-ovh
 
   - name: onepassword-connect
     namespace: external-secrets

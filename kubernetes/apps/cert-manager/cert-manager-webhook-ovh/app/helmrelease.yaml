@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cert-manager-webhook-ovh
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: cert-manager-webhook-ovh
+  interval: 30m
+  values:
+    # Webhook only for now; no ClusterIssuer references it while cert-manager
+    # solves DNS-01 via Cloudflare. Add issuers + OVH ExternalSecret here
+    # when DNS moves to OVH.
+    groupName: acme.negative7.com
+    issuers: []
