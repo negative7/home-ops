@@ -1,0 +1,116 @@
+[tasks.default]
+hide = true
+run = "mise tasks"
+
+[tasks.cluster]
+description = "Bootstrap a Talos & Kubernetes cluster end-to-end"
+confirm = { message = "Bootstrap cluster?", default = "no" }
+run = [
+  { task = ":talos" },
+  { task = ":kubernetes" },
+  { task = ":kubeconfig", args = ["node"] },
+  { task = ":resources" },
+  { task = ":crds" },
+  { task = ":apps" },
+  { task = ":kubeconfig" },
+]
+
+[tasks.talos]
+hide = true
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+nodes="$(talosctl config info -o yaml | yq -r -e '.nodes | join (" ")')"
+for n in $nodes; do
+    if ! op=$(mise run //talos:apply-node "$n" --insecure 2>&1); then
+        if [[ "$op" == *"certificate required"* ]]; then
+            mise run //:log info "Talos already configured, skipping apply of config" stage "$MISE_TASK_NAME" node "$n"
+            continue
+        fi
+        mise run //:log fatal "Failed to apply Talos configuration" stage "$MISE_TASK_NAME" node "$n" output "$op"
+    fi
+done
+'''
+
+[tasks.kubernetes]
+hide = true
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+controller="$(talosctl config info -o yaml | yq -r -e '.endpoints[0]')"
+until op=$(talosctl -n "$controller" bootstrap 2>&1 || true) && [[ "$op" == *"AlreadyExists"* ]]; do
+    mise run //:log info "Kubernetes bootstrap in progress. Retrying in 5 seconds..." stage "$MISE_TASK_NAME"
+    sleep 5
+done
+'''
+
+[tasks.kubeconfig]
+hide = true
+usage = 'arg "[lb]" default="cilium"'
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+controller="$(talosctl config info -o yaml | yq -r -e '.endpoints[0]')"
+if ! talosctl kubeconfig -n "$controller" -f --force-context-name home-ops "$MISE_MONOREPO_ROOT"; then
+    mise run //:log fatal "Failed to fetch kubeconfig" stage "$MISE_TASK_NAME"
+fi
+if [[ "$usage_lb" != "cilium" ]]; then
+    if ! kubectl config set-cluster home-ops --server "https://${controller}:6443"; then
+        mise run //:log fatal "Failed to set kubectl cluster server address" stage "$MISE_TASK_NAME"
+    fi
+fi
+'''
+
+# Wait until every apiserver answers /readyz. Helm and kubectl calls after this stage are not retried.
+[tasks.api-ready]
+hide = true
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+nodes="$(talosctl config info -o yaml | yq -r -e '.nodes | join (" ")')"
+for n in $nodes; do
+    until [[ "$(curl -ks -o /dev/null -w '%{http_code}' --connect-timeout 2 "https://${n}:6443/readyz")" == "200" ]]; do
+        mise run //:log info "Waiting for kube-apiserver. Retrying in 5 seconds..." stage "$MISE_TASK_NAME" node "$n"
+        sleep 5
+    done
+done
+'''
+
+# Wait until every node registers as Ready=False. They only become Ready=True once the CNI is healthy.
+[tasks.nodes-ready]
+hide = true
+depends = [":api-ready"]
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+if ! kubectl wait nodes --for=condition=Ready=True --all --timeout=10s &>/dev/null; then
+    until kubectl wait nodes --for=condition=Ready=False --all --timeout=10s &>/dev/null; do
+        mise run //:log info "Nodes not available, waiting for nodes to be available. Retrying in 5 seconds..." stage "$MISE_TASK_NAME"
+        sleep 5
+    done
+fi
+'''
+
+[tasks.resources]
+hide = true
+depends = [":nodes-ready"]
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+if ! kustomize build "$MISE_PROJECT_ROOT/kustomize" | mise run //:template - | kubectl apply --server-side --force-conflicts -f -; then
+    mise run //:log fatal "Failed to apply resources" stage "$MISE_TASK_NAME"
+fi
+'''
+
+[tasks.crds]
+hide = true
+depends = [":nodes-ready"]
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+if ! helmfile -f "$MISE_PROJECT_ROOT/helmfile.d/00-crds.yaml" template -q | yq ea -e 'select(.kind == "CustomResourceDefinition")' | kubectl apply --server-side --field-manager bootstrap --force-conflicts -f -; then
+    mise run //:log fatal "Failed to apply crds" stage "$MISE_TASK_NAME"
+fi
+'''
+
+[tasks.apps]
+hide = true
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+if ! helmfile -f "$MISE_PROJECT_ROOT/helmfile.d/01-apps.yaml" sync --hide-notes; then
+    mise run //:log fatal "Failed to sync helmfile" stage "$MISE_TASK_NAME"
+fi
+'''

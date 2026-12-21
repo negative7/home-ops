@@ -5,12 +5,12 @@ manages. One command runs the full process, and you do not use this
 directory again until the next rebuild:
 
 ```sh
-just k8s-bootstrap cluster
+mise run //bootstrap:cluster
 ```
 
 After the command completes, Flux reconciles
 [`kubernetes/apps/`](../apps/). The bootstrap stages live in
-[`mod.just`](mod.just); this README is the map, the recipes are the
+[`mise.toml`](mise.toml); this README is the map, the tasks are the
 source of truth.
 
 - `helmfile.d/00-crds.yaml` — CRD-only releases, templated and applied
@@ -22,11 +22,11 @@ source of truth.
   values are read from each app's own `ocirepository.yaml` and
   `helmrelease.yaml` under `kubernetes/apps/`, so bootstrap can never
   drift from the GitOps definitions.
-- `mod.just` — the `cluster` pipeline and its private stages.
+- `mise.toml` — the `cluster` pipeline and its private stages.
 
 ## Prerequisites
 
-- Tools on PATH via mise (`mise install`): `just`, `talosctl`, `kubectl`,
+- Tools on PATH via mise (`mise install`): `talosctl`, `kubectl`,
   `helm`, `helmfile`, `kustomize`, `yq`, `jq`, `gum`, `minijinja-cli` and
   the 1Password CLI (`op`).
 - Signed in to 1Password (`op`): bootstrap secrets are `op://` references
@@ -36,7 +36,7 @@ source of truth.
 
 ## Stages
 
-`just k8s-bootstrap cluster` runs, in order:
+`mise run //bootstrap:cluster` runs, in order:
 
 1. `talos` — render and apply the machine configuration to every node
    with `--insecure`. Nodes that answer `certificate required` already

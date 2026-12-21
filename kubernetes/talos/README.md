@@ -2,7 +2,7 @@
 
 Machine configuration for the three control-plane nodes
 (kharkiv, dnipro, vinnytsia), rendered with Talos config documents
-and patched per node. Recipes live in [`mod.just`](mod.just); bootstrap
+and patched per node. Recipes live in [`mise.toml`](mise.toml); bootstrap
 entry point is [`../bootstrap/`](../bootstrap/README.md).
 
 - `cluster.yaml.j2` — base configuration applied to every node:
@@ -21,21 +21,21 @@ entry point is [`../bootstrap/`](../bootstrap/README.md).
 - `schematic.yaml` — Image Factory schematic (extensions, kernel
   args); its schematic ID is resolved live at render time and
   templated into the installer image reference in `cluster.yaml.j2`.
-- `mod.just` — `render-config`, `validate`, `apply-node`/`apply-cluster`,
+- `mise.toml` — `render-config`, `validate`, `apply-node`/`apply-cluster`,
   `gen-schematic-id`, `download-image`,
   `upgrade-node`/`upgrade-k8s`, `reset-node`/`reset-cluster`.
 
 ## Rendering
 
 ```sh
-just talos render-config <node>   # full machine config to stdout
+mise run //talos:render-config <node>   # full machine config to stdout
 ```
 
 `render-config` selects the role layer by node file location
 (`nodes/controlplane/` by default, `nodes/workers/` when present),
 resolves `schematic.yaml` to its schematic ID against the Image
 Factory, renders the cluster, role and node templates through
-`just template` (minijinja with `schematic`, `talos_version` and
+`mise run //:template` (minijinja with `schematic`, `talos_version` and
 `k8s_version` as variables, then `op inject`), and combines them with
 `talosctl machineconfig patch`. Passing a secrets bundle as a second
 argument (`render-config <node> <secrets.yaml>`) renders with that
@@ -76,28 +76,28 @@ and component images at render time; this runbook deliberately does
 not restate them.
 
 - `schematic.yaml` is resolved live: editing it needs no manual ID
-  update in `cluster.yaml.j2`. `just talos gen-schematic-id` prints the
+  update in `cluster.yaml.j2`. `mise run //talos:gen-schematic-id` prints the
   currently resolved ID (e.g. to compare against a node's installer
   image).
-- Keep `talosctl`/`kubectl` in `.mise.toml` in step with the pinned
+- Keep `talosctl`/`kubectl` in `.mise/config.toml` in step with the pinned
   versions; upgrades roll out node by node via tuppr
   (`system-upgrade` namespace), not by applying configs by hand.
 
 ## Commands
 
 ```sh
-just talos render-config <node>   # render a node's full machine config
-just talos validate              # validate all node configs with throwaway secrets
-just talos apply-node <node>      # render and apply (talosctl apply-config)
-just talos apply-cluster          # apply to all nodes, one at a time
-just talos upgrade-node <node>    # upgrade Talos using the node's image
-just talos upgrade-k8s <version>  # upgrade Kubernetes on the cluster
-just talos download-image <version>  # metal ISO from Image Factory (live schematic)
-just talos gen-schematic-id       # resolved schematic ID for schematic.yaml
+mise run //talos:render-config <node>   # render a node's full machine config
+mise run //talos:validate  # validate every node config with throwaway secrets
+mise run //talos:apply-node <node>      # render and apply (talosctl apply-config)
+mise run //talos:apply-cluster          # apply to all nodes, one at a time
+mise run //talos:upgrade-node <node>    # upgrade Talos using the node's image
+mise run //talos:upgrade-k8s <version>  # upgrade Kubernetes on the cluster
+mise run //talos:download-image <version> # metal ISO from Image Factory (live schematic)
+mise run //talos:gen-schematic-id       # resolved schematic ID for schematic.yaml
 ```
 
 Preview before applying: render and dry-run against a node, e.g.
-`talosctl -n <node> apply-config --dry-run -f <(just talos render-config <node>)`.
+`talosctl -n <node> apply-config --dry-run -f <(mise run //talos:render-config <node>)`.
 
 On Windows, `apply-node`/`render-config` break (process substitution
 with the Windows `talosctl`); render with `minijinja-cli | op inject` to

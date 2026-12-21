@@ -1,0 +1,117 @@
+[tasks.default]
+hide = true
+run = "mise tasks"
+
+[tasks.browse-pvc]
+description = "Browse a PVC"
+interactive = true
+usage = '''
+arg "<ns>" help="Namespace of the PVC"
+arg "<claim>" help="Name of the PVC"
+'''
+run = 'kubectl browse-pvc -n "$usage_ns" -i mirror.gcr.io/alpine:latest "$usage_claim"'
+
+[tasks.node-shell]
+description = "Open a shell on a node"
+interactive = true
+usage = 'arg "<node>" help="Name of the node"'
+run = '''
+kubectl debug "node/$usage_node" -n default -it --image=mirror.gcr.io/alpine:latest --profile sysadmin
+kubectl delete pod -n default -l app.kubernetes.io/managed-by=kubectl-debug
+'''
+
+[tasks.prune-pods]
+description = "Prune pods in Failed, Pending, or Succeeded state"
+run = '''
+for phase in Failed Pending Succeeded; do
+    kubectl delete pods -A --field-selector status.phase="$phase" --ignore-not-found=true
+done
+'''
+
+[tasks.apply-ks]
+description = "Apply local Flux Kustomization"
+usage = '''
+arg "<ns>" help="Namespace of the Flux Kustomization"
+arg "<ks>" help="Name of the Flux Kustomization"
+'''
+run = 'mise run :render-local-ks "$usage_ns" "$usage_ks" | kubectl apply --server-side --force-conflicts --field-manager=kustomize-controller -f /dev/stdin'
+
+[tasks.delete-ks]
+description = "Delete local Flux Kustomization"
+usage = '''
+arg "<ns>" help="Namespace of the Flux Kustomization"
+arg "<ks>" help="Name of the Flux Kustomization"
+'''
+run = 'mise run :render-local-ks "$usage_ns" "$usage_ks" | kubectl delete -f /dev/stdin'
+
+[tasks.sync-hr]
+description = "Sync single Flux HelmRelease"
+usage = '''
+arg "<ns>" help="Namespace of the HelmRelease"
+arg "<name>" help="Name of the HelmRelease"
+'''
+run = 'kubectl -n "$usage_ns" annotate --field-manager flux-client-side-apply --overwrite hr "$usage_name" reconcile.fluxcd.io/requestedAt="$(date +%s)" reconcile.fluxcd.io/forceAt="$(date +%s)"'
+
+[tasks.sync-ks]
+description = "Sync single Flux Kustomization"
+usage = '''
+arg "<ns>" help="Namespace of the Kustomization"
+arg "<name>" help="Name of the Kustomization"
+'''
+run = 'kubectl -n "$usage_ns" annotate --field-manager flux-client-side-apply --overwrite ks "$usage_name" reconcile.fluxcd.io/requestedAt="$(date +%s)"'
+
+[tasks.sync-es]
+description = "Sync single ExternalSecret"
+usage = '''
+arg "<ns>" help="Namespace of the ExternalSecret"
+arg "<name>" help="Name of the ExternalSecret"
+'''
+run = 'kubectl -n "$usage_ns" annotate --field-manager flux-client-side-apply --overwrite es "$usage_name" force-sync="$(date +%s)"'
+
+[tasks.sync-all-hr]
+description = "Sync all Flux HelmReleases"
+run = '''
+kubectl get hr --no-headers -A | while read -r ns name _; do
+    mise run :sync-hr "$ns" "$name"
+done
+'''
+
+[tasks.sync-all-ks]
+description = "Sync all Flux Kustomizations"
+run = '''
+kubectl get ks --no-headers -A | while read -r ns name _; do
+    mise run :sync-ks "$ns" "$name"
+done
+'''
+
+[tasks.sync-all-es]
+description = "Sync all ExternalSecrets"
+run = '''
+kubectl get es --no-headers -A | while read -r ns name _; do
+    mise run :sync-es "$ns" "$name"
+done
+'''
+
+[tasks.snapshot]
+description = "Trigger a kopiur snapshot for a SnapshotPolicy"
+usage = '''
+arg "<ns>" help="Namespace of the SnapshotPolicy"
+arg "<name>" help="Name of the SnapshotPolicy"
+'''
+run = 'kubectl kopiur snapshot now --policy "$usage_name" -n "$usage_ns"'
+
+[tasks.snapshot-all]
+description = "Trigger a kopiur snapshot for all SnapshotPolicies"
+run = '''
+kubectl get snapshotpolicies.kopiur.home-operations.com --no-headers -A | while read -r ns name _; do
+    mise run :snapshot "$ns" "$name"
+done
+'''
+
+[tasks.render-local-ks]
+hide = true
+usage = '''
+arg "<ns>"
+arg "<ks>"
+'''
+run = 'flate build ks --namespace "$usage_ns" --path "$MISE_PROJECT_ROOT/flux/cluster" --output yaml "$usage_ks"'
