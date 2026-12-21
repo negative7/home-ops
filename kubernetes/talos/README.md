@@ -19,8 +19,8 @@ entry point is [`../bootstrap/`](../bootstrap/README.md).
   annotated), templated into the installer and component images at
   render time.
 - `schematic.yaml` — Image Factory schematic (extensions, kernel
-  args); the resolved schematic ID is baked into the installer image
-  reference in `cluster.yaml.j2`.
+  args); its schematic ID is resolved live at render time and
+  templated into the installer image reference in `cluster.yaml.j2`.
 - `mod.just` — `render-config`, `apply-node`/`apply-cluster`,
   `gen-schematic-id`, `download-image`,
   `upgrade-node`/`upgrade-k8s`, `reset-node`/`reset-cluster`.
@@ -33,9 +33,11 @@ just talos render-config <node>   # full machine config to stdout
 
 `render-config` selects the role layer by node file location
 (`nodes/controlplane/` by default, `nodes/workers/` when present),
-renders the cluster, role and node templates through `just template`
-(minijinja with `talos_version`/`k8s_version` from `version.yaml`, then
-`op inject`), and combines them with `talosctl machineconfig patch`.
+resolves `schematic.yaml` to its schematic ID against the Image
+Factory, renders the cluster, role and node templates through
+`just template` (minijinja with `schematic`, `talos_version` and
+`k8s_version` as variables, then `op inject`), and combines them with
+`talosctl machineconfig patch`.
 All secrets are `op://` references into
 the `talos-root` vault (`home-ops` item) and are only resolved at
 render/apply time — nothing secret is committed.
@@ -62,9 +64,10 @@ Versions are pinned in `version.yaml` (`talos_version`,
 and component images at render time; this runbook deliberately does
 not restate them.
 
-- After editing `schematic.yaml`, regenerate the schematic ID with
-  `just talos gen-schematic-id` and update the installer reference in
-  `cluster.yaml.j2` to match.
+- `schematic.yaml` is resolved live: editing it needs no manual ID
+  update in `cluster.yaml.j2`. `just talos gen-schematic-id` prints the
+  currently resolved ID (e.g. to compare against a node's installer
+  image).
 - Keep `talosctl`/`kubectl` in `.mise.toml` in step with the pinned
   versions; upgrades roll out node by node via tuppr
   (`system-upgrade` namespace), not by applying configs by hand.
@@ -77,7 +80,7 @@ just talos apply-node <node>      # render and apply (talosctl apply-config)
 just talos apply-cluster          # apply to all nodes, one at a time
 just talos upgrade-node <node>    # upgrade Talos using the node's image
 just talos upgrade-k8s <version>  # upgrade Kubernetes on the cluster
-just talos download-image <version> <schematic>  # metal ISO from Image Factory
+just talos download-image <version>  # metal ISO from Image Factory (live schematic)
 just talos gen-schematic-id       # resolved schematic ID for schematic.yaml
 ```
 
