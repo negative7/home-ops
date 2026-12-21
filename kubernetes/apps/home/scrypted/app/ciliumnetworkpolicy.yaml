@@ -7,7 +7,8 @@ metadata:
 spec:
   description: >-
     Direct LAN access to the LoadBalancer service (10.2.1.107), bypassing
-    envoy: LAN clients (10.2.0.0/24) and IoT VLAN devices (10.0.4.0/24)
+    envoy: LAN clients (10.2.0.0/24), IoT VLAN devices (10.0.4.0/24), and the
+    10.0.1.0/24 subnet hosting the HomeKit hub (10.0.1.202)
     reach the UI/API and HomeKit rebroadcast ports directly. Cluster-internal
     ingress is governed by the home namespace isolate policy.
   endpointSelector:
@@ -18,6 +19,7 @@ spec:
     - fromCIDR:
         - cidr: "10.2.0.0/24"
         - cidr: "10.0.4.0/24"
+        - cidr: "10.0.1.0/24"
       toPorts:
         - ports:
             - port: "11080"
