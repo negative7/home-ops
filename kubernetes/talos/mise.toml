@@ -9,6 +9,7 @@ usage = '''
 arg "<node>" help="Node to apply the config to"
 arg "[args]" var=#true help="Extra arguments for talosctl apply-config"
 '''
+confirm = { message = "Apply Talos config to {{ usage.node }}?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
 mise run //:log info "Applying Talos machineconfig" node "$usage_node"
@@ -18,10 +19,11 @@ mise run :render-config "$usage_node" | talosctl -n "$usage_node" apply-config -
 [tasks.apply-cluster]
 description = "Apply Talos config to all nodes in the cluster"
 usage = 'arg "[args]" var=#true help="Extra arguments for talosctl apply-config"'
+confirm = { message = "Apply Talos config to all nodes?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
 kubectl get nodes --no-headers | while read -r node _; do
-    mise run :apply-node "$node" "${args[@]}"
+    mise --yes run :apply-node "$node" "${args[@]}"
 done
 '''
 
@@ -157,6 +159,7 @@ mise run :reset-node "$nodes" "$usage_mode"
 [tasks.upgrade-k8s]
 description = "Upgrade Kubernetes version on the cluster"
 usage = 'arg "<version>" help="Kubernetes version"'
+confirm = { message = "Upgrade Kubernetes to {{ usage.version }}?", default = "no" }
 run = '''
 controller="$(talosctl config info --output json | jq --raw-output '.endpoints[]' | shuf -n 1)"
 talosctl -n "$controller" upgrade-k8s --to "$usage_version"
@@ -165,10 +168,28 @@ talosctl -n "$controller" upgrade-k8s --to "$usage_version"
 [tasks.upgrade-node]
 description = "Upgrade Talos version on a node"
 extends = "node"
-usage = 'arg "<node>" help="Node to upgrade"'
+usage = '''
+arg "<node>" help="Node to upgrade"
+arg "[args]" var=#true help="Extra arguments for talosctl upgrade"
+'''
+confirm = { message = "Upgrade node {{ usage.node }}?", default = "no" }
 run = '''
+eval "args=(${usage_args:-})"
 image="$(mise run :machine-image "$usage_node")"
-talosctl -n "$usage_node" upgrade -i "$image" -m powercycle --timeout=10m
+talosctl -n "$usage_node" upgrade -i "$image" -m powercycle --timeout=10m "${args[@]}"
+'''
+
+[tasks.shutdown-node]
+description = "Shutdown a node"
+extends = "node"
+usage = '''
+arg "<node>" help="Node to shut down"
+arg "[args]" var=#true help="Extra arguments for talosctl shutdown"
+'''
+confirm = { message = "Shutdown node {{ usage.node }}?", default = "no" }
+run = '''
+eval "args=(${usage_args:-})"
+talosctl -n "$usage_node" shutdown --force "${args[@]}"
 '''
 
 [tasks.download-image]
