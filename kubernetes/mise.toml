@@ -1,0 +1,95 @@
+[tasks.default]
+hide = true
+run = "mise tasks"
+
+[tasks.browse-pvc]
+description = "Browse a PVC"
+interactive = true
+usage = '''
+arg "<ns>" help="Namespace of the PVC"
+arg "<claim>" help="Name of the PVC"
+'''
+run = 'kubectl browse-pvc -n "$usage_ns" -i mirror.gcr.io/alpine:latest "$usage_claim"'
+
+[tasks.debug-node]
+description = "Debug a node"
+extends = "node"
+interactive = true
+usage = 'arg "<node>" help="Name of the node"'
+run = '''
+trap 'kubectl delete pod -n default -l app.kubernetes.io/managed-by=kubectl-debug --field-selector "spec.nodeName=$usage_node" --ignore-not-found --wait=false' EXIT
+kubectl debug "node/$usage_node" -n default -it --image=mirror.gcr.io/alpine:latest --profile=sysadmin
+'''
+
+[tasks.prune-pods]
+description = "Prune pods in Failed, Pending, or Succeeded state"
+run = '''
+for phase in Failed Pending Succeeded; do
+    kubectl delete pods -A --field-selector status.phase="$phase" --ignore-not-found=true
+done
+'''
+
+[tasks.apply-ks]
+description = "Apply local Flux Kustomization"
+usage = '''
+arg "<ns>" help="Namespace of the Flux Kustomization"
+arg "<ks>" help="Name of the Flux Kustomization"
+'''
+run = 'mise run :render-local-ks "$usage_ns" "$usage_ks" | kubectl apply --server-side --force-conflicts --field-manager=kustomize-controller -f /dev/stdin'
+
+[tasks.delete-ks]
+description = "Delete local Flux Kustomization"
+usage = '''
+arg "<ns>" help="Namespace of the Flux Kustomization"
+arg "<ks>" help="Name of the Flux Kustomization"
+'''
+run = 'mise run :render-local-ks "$usage_ns" "$usage_ks" | kubectl delete -f /dev/stdin'
+
+[tasks.sync]
+description = "Sync a resource, or every resource of a kind"
+usage = '''
+arg "<resource>" help="Kind of resource to sync" {
+  choices "hr" "ks" "gitrepo" "ocirepo" "es"
+}
+arg "[ns]" help="Namespace of one resource (needs name)"
+arg "[name]" help="Name of one resource (needs namespace)"
+'''
+run = '''
+annotate() {
+    kubectl -n "$1" annotate --field-manager flux-client-side-apply --overwrite "$usage_resource" "$2" \
+        "force-sync=$(date +%s)" \
+        "reconcile.fluxcd.io/requestedAt=$(date +%s)" \
+        "reconcile.fluxcd.io/forceAt=$(date +%s)"
+}
+if [[ -n "${usage_ns:-}" && -n "${usage_name:-}" ]]; then
+    annotate "$usage_ns" "$usage_name"
+else
+    kubectl get "$usage_resource" --no-headers -A | while read -r ns name _; do
+        annotate "$ns" "$name"
+    done
+fi
+'''
+
+[tasks.snapshot]
+description = "Trigger a kopiur snapshot for a SnapshotPolicy"
+usage = '''
+arg "<ns>" help="Namespace of the SnapshotPolicy"
+arg "<name>" help="Name of the SnapshotPolicy"
+'''
+run = 'kubectl kopiur snapshot now --policy "$usage_name" -n "$usage_ns"'
+
+[tasks.snapshot-all]
+description = "Trigger a kopiur snapshot for all SnapshotPolicies"
+run = '''
+kubectl get snapshotpolicies.kopiur.home-operations.com --no-headers -A | while read -r ns name _; do
+    mise run :snapshot "$ns" "$name"
+done
+'''
+
+[tasks.render-local-ks]
+hide = true
+usage = '''
+arg "<ns>"
+arg "<ks>"
+'''
+run = 'flate build ks --namespace "$usage_ns" --path "$MISE_PROJECT_ROOT/flux/cluster" --output yaml "$usage_ks"'

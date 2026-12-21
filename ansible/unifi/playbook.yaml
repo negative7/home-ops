@@ -4,7 +4,7 @@
 #
 # Firmware updates wipe /usr, /var and possibly /root but keep /data, so this playbook keeps
 # everything it needs under /data and is safe to rerun after an update to get DNS back:
-#   just ansible unifi
+#   mise run //ansible:unifi
 - name: Bootstrap UniFi gateway
   hosts: all
   gather_facts: false

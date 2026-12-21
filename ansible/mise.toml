@@ -1,0 +1,68 @@
+# Hosts are reached by IP: odesa only over WireGuard, lviv on VLAN20 (survives its network cutover); kyiv by name
+[env]
+LVIV_HOST = "10.2.0.10"
+ODESA_HOST = "10.99.0.1"
+KYIV_HOST = "kyiv.homelab.internal"
+UNIFI_HOST = "10.0.1.1"
+
+[tasks.default]
+hide = true
+run = "mise tasks"
+
+[tasks.deps]
+description = "Install Ansible collections"
+run = 'ansible-galaxy collection install -r "$MISE_PROJECT_ROOT/requirements.yaml"'
+
+[tasks.lviv]
+description = "Run the lviv playbook"
+depends = [":op-check"]
+usage = 'arg "[args]" var=#true help="Extra arguments for ansible-playbook"'
+run = '''
+eval "args=(${usage_args:-})"
+mise run //:log info "Running playbook" host lviv address "$LVIV_HOST"
+ansible-playbook -i "${LVIV_HOST}," "$MISE_PROJECT_ROOT/lviv/playbook.yaml" "${args[@]}"
+'''
+
+[tasks.odesa]
+description = "Run the odesa playbook"
+depends = [":op-check"]
+usage = 'arg "[args]" var=#true help="Extra arguments for ansible-playbook"'
+run = '''
+eval "args=(${usage_args:-})"
+mise run //:log info "Running playbook" host odesa address "$ODESA_HOST"
+ansible-playbook -i "${ODESA_HOST}," "$MISE_PROJECT_ROOT/odesa/playbook.yaml" "${args[@]}"
+'''
+
+[tasks.kyiv]
+description = "Run the kyiv (Proxmox VE) playbook"
+depends = [":op-check"]
+usage = 'arg "[args]" var=#true help="Extra arguments for ansible-playbook"'
+run = '''
+eval "args=(${usage_args:-})"
+mise run //:log info "Running playbook" host kyiv address "$KYIV_HOST"
+ansible-playbook -i "${KYIV_HOST}," "$MISE_PROJECT_ROOT/kyiv/playbook.yaml" "${args[@]}"
+'''
+
+[tasks.unifi]
+description = "Run the UniFi gateway playbook"
+usage = 'arg "[args]" var=#true help="Extra arguments for ansible-playbook"'
+run = '''
+eval "args=(${usage_args:-})"
+# Firmware updates can reset root's authorized_keys; ssh-copy-id prompts for the root password
+if ! ssh -o BatchMode=yes -o ConnectTimeout=5 "root@${UNIFI_HOST}" true 2>/dev/null; then
+    mise run //:log warn "SSH key auth failed, copying key" host unifi address "$UNIFI_HOST"
+    ssh-copy-id -i ~/.ssh/id_ed25519.pub "root@${UNIFI_HOST}"
+fi
+mise run //:log info "Running playbook" host unifi address "$UNIFI_HOST"
+ansible-playbook -i "${UNIFI_HOST}," "$MISE_PROJECT_ROOT/unifi/playbook.yaml" "${args[@]}"
+'''
+
+# The lviv, odesa and kyiv playbooks read secrets with `op read`
+[tasks.op-check]
+hide = true
+run = '''
+if ! op whoami >/dev/null 2>&1; then
+    mise run //:log error "1Password CLI is not signed in, run op signin first"
+    exit 1
+fi
+'''

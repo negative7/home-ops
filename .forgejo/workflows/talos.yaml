@@ -32,9 +32,9 @@ jobs:
       - name: Setup mise
         uses: https://github.com/jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          install_args: aqua:casey/just aqua:siderolabs/talos github:mitsuhiko/minijinja aqua:mikefarah/yq
+          install_args: aqua:siderolabs/talos github:mitsuhiko/minijinja aqua:mikefarah/yq
 
       - name: Validate Talos configs
         env:
-          MISE_EXEC_AUTO_INSTALL: "false"
-        run: mise exec -- just talos validate
+          MISE_AUTO_INSTALL: "false"
+        run: mise run //talos:validate

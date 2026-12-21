@@ -5,12 +5,12 @@ manages. One command runs the full process, and you do not use this
 directory again until the next rebuild:
 
 ```sh
-just k8s-bootstrap cluster
+mise run //bootstrap:cluster
 ```
 
 After the command completes, Flux reconciles
 [`kubernetes/apps/`](../apps/). The bootstrap stages live in
-[`mod.just`](mod.just); this README is the map, the recipes are the
+[`mise.toml`](mise.toml); this README is the map, the tasks are the
 source of truth.
 
 - `helmfile.d/00-crds.yaml` — CRD-only releases, templated and applied
@@ -22,11 +22,11 @@ source of truth.
   values are read from each app's own `ocirepository.yaml` and
   `helmrelease.yaml` under `kubernetes/apps/`, so bootstrap can never
   drift from the GitOps definitions.
-- `mod.just` — the `cluster` pipeline and its private stages.
+- `mise.toml` — the `cluster` pipeline and its private stages.
 
 ## Prerequisites
 
-- Tools on PATH via mise (`mise install`): `just`, `talosctl`, `kubectl`,
+- Tools on PATH via mise (`mise install`): `talosctl`, `kubectl`,
   `helm`, `helmfile`, `kustomize`, `yq`, `jq`, `gum`, `minijinja-cli` and
   the 1Password CLI (`op`).
 - Signed in to 1Password (`op`): bootstrap secrets are `op://` references
@@ -36,7 +36,7 @@ source of truth.
 
 ## Stages
 
-`just k8s-bootstrap cluster` runs, in order:
+`mise run //bootstrap:cluster` runs, in order:
 
 1. `talos` — render and apply the machine configuration to every node
    with `--insecure`. Nodes that answer `certificate required` already
@@ -48,13 +48,13 @@ source of truth.
    exist yet.
 4. Readiness — wait until the nodes register (they only become `Ready`
    once the CNI is healthy).
-5. `resources` — apply the pre-Flux manifests (the 1Password Connect
-   secrets in the `external-secrets` namespace).
-6. `crds` — render `00-crds.yaml` and apply only the
-   `CustomResourceDefinition` documents.
-7. `apps` — `helmfile sync` the `01-apps.yaml` releases in dependency
+5. `base` — apply the pre-Flux manifests (the 1Password Connect
+   secrets in the `external-secrets` namespace), then render
+   `00-crds.yaml` and apply only the `CustomResourceDefinition`
+   documents.
+6. `apps` — `helmfile sync` the `01-apps.yaml` releases in dependency
    order (`flux-instance` last, and without waiting on it).
-8. `kubeconfig` — fetch the kubeconfig again, this time through the
+7. `kubeconfig` — fetch the kubeconfig again, this time through the
    Cilium load-balanced API endpoint.
 
 Namespaces for the bootstrap releases are created by Helm itself; the
