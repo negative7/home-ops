@@ -11,13 +11,14 @@ arg "<claim>" help="Name of the PVC"
 '''
 run = 'kubectl browse-pvc -n "$usage_ns" -i mirror.gcr.io/alpine:latest "$usage_claim"'
 
-[tasks.node-shell]
-description = "Open a shell on a node"
+[tasks.debug-node]
+description = "Debug a node"
+extends = "node"
 interactive = true
 usage = 'arg "<node>" help="Name of the node"'
 run = '''
-kubectl debug "node/$usage_node" -n default -it --image=mirror.gcr.io/alpine:latest --profile sysadmin
-kubectl delete pod -n default -l app.kubernetes.io/managed-by=kubectl-debug
+trap 'kubectl delete pod -n default -l app.kubernetes.io/managed-by=kubectl-debug --field-selector "spec.nodeName=$usage_node" --ignore-not-found --wait=false' EXIT
+kubectl debug "node/$usage_node" -n default -it --image=mirror.gcr.io/alpine:latest --profile=sysadmin
 '''
 
 [tasks.prune-pods]
@@ -44,52 +45,29 @@ arg "<ks>" help="Name of the Flux Kustomization"
 '''
 run = 'mise run :render-local-ks "$usage_ns" "$usage_ks" | kubectl delete -f /dev/stdin'
 
-[tasks.sync-hr]
-description = "Sync single Flux HelmRelease"
+[tasks.sync]
+description = "Sync a resource, or every resource of a kind"
 usage = '''
-arg "<ns>" help="Namespace of the HelmRelease"
-arg "<name>" help="Name of the HelmRelease"
+arg "<resource>" help="Kind of resource to sync" {
+  choices "hr" "ks" "gitrepo" "ocirepo" "es"
+}
+arg "[ns]" help="Namespace of one resource (needs name)"
+arg "[name]" help="Name of one resource (needs namespace)"
 '''
-run = 'kubectl -n "$usage_ns" annotate --field-manager flux-client-side-apply --overwrite hr "$usage_name" reconcile.fluxcd.io/requestedAt="$(date +%s)" reconcile.fluxcd.io/forceAt="$(date +%s)"'
-
-[tasks.sync-ks]
-description = "Sync single Flux Kustomization"
-usage = '''
-arg "<ns>" help="Namespace of the Kustomization"
-arg "<name>" help="Name of the Kustomization"
-'''
-run = 'kubectl -n "$usage_ns" annotate --field-manager flux-client-side-apply --overwrite ks "$usage_name" reconcile.fluxcd.io/requestedAt="$(date +%s)"'
-
-[tasks.sync-es]
-description = "Sync single ExternalSecret"
-usage = '''
-arg "<ns>" help="Namespace of the ExternalSecret"
-arg "<name>" help="Name of the ExternalSecret"
-'''
-run = 'kubectl -n "$usage_ns" annotate --field-manager flux-client-side-apply --overwrite es "$usage_name" force-sync="$(date +%s)"'
-
-[tasks.sync-all-hr]
-description = "Sync all Flux HelmReleases"
 run = '''
-kubectl get hr --no-headers -A | while read -r ns name _; do
-    mise run :sync-hr "$ns" "$name"
-done
-'''
-
-[tasks.sync-all-ks]
-description = "Sync all Flux Kustomizations"
-run = '''
-kubectl get ks --no-headers -A | while read -r ns name _; do
-    mise run :sync-ks "$ns" "$name"
-done
-'''
-
-[tasks.sync-all-es]
-description = "Sync all ExternalSecrets"
-run = '''
-kubectl get es --no-headers -A | while read -r ns name _; do
-    mise run :sync-es "$ns" "$name"
-done
+annotate() {
+    kubectl -n "$1" annotate --field-manager flux-client-side-apply --overwrite "$usage_resource" "$2" \
+        "force-sync=$(date +%s)" \
+        "reconcile.fluxcd.io/requestedAt=$(date +%s)" \
+        "reconcile.fluxcd.io/forceAt=$(date +%s)"
+}
+if [[ -n "${usage_ns:-}" && -n "${usage_name:-}" ]]; then
+    annotate "$usage_ns" "$usage_name"
+else
+    kubectl get "$usage_resource" --no-headers -A | while read -r ns name _; do
+        annotate "$ns" "$name"
+    done
+fi
 '''
 
 [tasks.snapshot]

@@ -48,13 +48,13 @@ source of truth.
    exist yet.
 4. Readiness — wait until the nodes register (they only become `Ready`
    once the CNI is healthy).
-5. `resources` — apply the pre-Flux manifests (the 1Password Connect
-   secrets in the `external-secrets` namespace).
-6. `crds` — render `00-crds.yaml` and apply only the
-   `CustomResourceDefinition` documents.
-7. `apps` — `helmfile sync` the `01-apps.yaml` releases in dependency
+5. `base` — apply the pre-Flux manifests (the 1Password Connect
+   secrets in the `external-secrets` namespace), then render
+   `00-crds.yaml` and apply only the `CustomResourceDefinition`
+   documents.
+6. `apps` — `helmfile sync` the `01-apps.yaml` releases in dependency
    order (`flux-instance` last, and without waiting on it).
-8. `kubeconfig` — fetch the kubeconfig again, this time through the
+7. `kubeconfig` — fetch the kubeconfig again, this time through the
    Cilium load-balanced API endpoint.
 
 Namespaces for the bootstrap releases are created by Helm itself; the
