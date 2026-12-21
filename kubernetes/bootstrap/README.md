@@ -65,9 +65,9 @@ remaining namespaces are created by Flux from each namespace directory's
 - There is deliberately no separate namespace-precreation stage:
   bootstrap components carry their own `Namespace` objects.
 - On Windows, `apply-node` / `render-config` in the talos module break
-  (process substitution with the Windows `talosctl`). Use the
-  `minijinja-cli | op inject` workaround from the repository `AGENTS.md`,
-  or run bootstrap from Linux.
+  (process substitution with the Windows `talosctl`). Render configs
+  manually with `minijinja-cli | op inject` into temp files instead, or
+  run bootstrap from Linux.
 - Re-running `cluster` against a healthy cluster is safe but pointless:
   stages are idempotent, yet the Talos stage will try to re-apply
   configurations to running nodes. Prefer Flux for day-to-day changes.

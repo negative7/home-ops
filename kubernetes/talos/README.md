@@ -82,6 +82,6 @@ Preview before applying: render and dry-run against a node, e.g.
 
 On Windows, `apply-node`/`render-config` break (process substitution
 with the Windows `talosctl`); render with `minijinja-cli | op inject` to
-a temp file instead — see the repository `AGENTS.md`. Use bare node
-hostnames (`kharkiv`, `dnipro`, `vinnytsia`) for `talosctl` endpoints;
-the FQDN is not in the apid certificate.
+a temp file instead. Use bare node hostnames (`kharkiv`, `dnipro`,
+`vinnytsia`) for `talosctl` endpoints; the FQDN is not in the apid
+certificate.
