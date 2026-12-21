@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: scrypted
+spec:
+  description: >-
+    Direct LAN access to the LoadBalancer service (10.2.1.107), bypassing
+    envoy: LAN clients (10.2.0.0/24) and IoT VLAN devices (10.0.4.0/24)
+    reach the UI/API and HomeKit rebroadcast ports directly. Cluster-internal
+    ingress is governed by the home namespace isolate policy.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: scrypted
+      app.kubernetes.io/instance: scrypted
+  ingress:
+    - fromCIDR:
+        - cidr: "10.2.0.0/24"
+        - cidr: "10.0.4.0/24"
+      toPorts:
+        - ports:
+            - port: "11080"
+              protocol: TCP
+            - port: "34135"
+              protocol: TCP
+            - port: "34136"
+              protocol: TCP
