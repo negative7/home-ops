@@ -1,7 +1,7 @@
 # Talos
 
 Machine configuration for the three control-plane nodes
-(kharkiv, dnipro, vinnytsia), rendered with Talos v1.14 config documents
+(kharkiv, dnipro, vinnytsia), rendered with Talos config documents
 and patched per node. Recipes live in [`mod.just`](mod.just); bootstrap
 entry point is [`../bootstrap/`](../bootstrap/README.md).
 
@@ -54,16 +54,17 @@ the `10.2.0.20` VIP.
 
 ## Versions
 
-- Talos installer: `v1.14.8` (schematic
-  `8fac0a83875f7974cd04859e436d5d6ca048f4658cab185ced07c39b9cbc099e`).
-  Regenerate with `just talos gen-schematic-id` after editing
-  `schematic.yaml`, and update the installer reference to match.
-- Kubernetes components (kubelet, apiserver, controller-manager,
-  kube-proxy, scheduler): `v1.37.4`, from `k8s_version` in
-  `version.yaml`.
-- Keep `talosctl`/`kubectl` in `.mise.toml` in step with these versions;
-  upgrades roll out node by node via tuppr (`system-upgrade` namespace),
-  not by applying configs by hand.
+Versions are pinned in `version.yaml` (`talos_version`,
+`k8s_version` — Renovate annotated) and templated into the installer
+and component images at render time; this runbook deliberately does
+not restate them.
+
+- After editing `schematic.yaml`, regenerate the schematic ID with
+  `just talos gen-schematic-id` and update the installer reference in
+  `cluster.yaml.j2` to match.
+- Keep `talosctl`/`kubectl` in `.mise.toml` in step with the pinned
+  versions; upgrades roll out node by node via tuppr
+  (`system-upgrade` namespace), not by applying configs by hand.
 
 ## Commands
 
