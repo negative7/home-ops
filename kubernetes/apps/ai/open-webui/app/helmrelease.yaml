@@ -1,0 +1,130 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: open-webui
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: open-webui
+  interval: 30m
+  values:
+    controllers:
+      open-webui:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        statefulset:
+          podManagementPolicy: Parallel
+        type: statefulset
+        containers:
+          app:
+            image:
+              repository: ghcr.io/open-webui/open-webui
+              tag: v0.14.3@sha256:49abb55aed2a250949a39c37078a997b8ab3df6a4dee1affc3e52f706349d076
+            env:
+              # OAuth (Kanidm OIDC via kaniop)
+              ENABLE_OAUTH_SIGNUP: "true"
+              ENABLE_OAUTH_PERSISTENT_CONFIG: "false"
+              OAUTH_MERGE_ACCOUNTS_BY_EMAIL: "true"
+              OAUTH_PROVIDER_NAME: Kanidm
+              OPENID_PROVIDER_URL: https://idm.negative7.com/oauth2/openid/open-webui/.well-known/openid-configuration
+              OPENID_REDIRECT_URI: https://chat.negative7.com/oauth/oidc/callback
+              OAUTH_SCOPES: openid email profile groups
+              OAUTH_CODE_CHALLENGE_METHOD: S256
+              OAUTH_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: open-webui-kanidm-oauth2-credentials
+                    key: client-id
+              OAUTH_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: open-webui-kanidm-oauth2-credentials
+                    key: client-secret
+              # Role + group sync (Kanidm apps/admins groups)
+              ENABLE_OAUTH_ROLE_MANAGEMENT: "true"
+              OAUTH_ROLES_CLAIM: groups
+              OAUTH_ALLOWED_ROLES: apps@idm.negative7.com,admins@idm.negative7.com
+              OAUTH_ADMIN_ROLES: admins@idm.negative7.com
+              ENABLE_OAUTH_GROUP_MANAGEMENT: "true"
+              OAUTH_GROUP_CLAIM: groups
+              # General / auth
+              WEBUI_URL: https://chat.negative7.com
+              CORS_ALLOW_ORIGIN: https://chat.negative7.com
+              DEFAULT_USER_ROLE: user
+              ENABLE_LOGIN_FORM: "false"
+              ENABLE_SIGNUP: "false"
+              # Env-authoritative config: TOOL_SERVER_CONNECTIONS and other settings
+              # come from env on every restart instead of webui.db.
+              ENABLE_PERSISTENT_CONFIG: "false"
+              # OpenAI-compatible backend: agentgateway
+              ENABLE_OPENAI_API: "true"
+              ENABLE_OLLAMA_API: "false"
+              OPENAI_API_BASE_URL: http://agentgateway.ai.svc.cluster.local:8080/v1
+              # Web search via restored internal SearXNG
+              ENABLE_WEB_SEARCH: "true"
+              WEB_SEARCH_ENGINE: searxng
+              SEARXNG_QUERY_URL: http://searxng.selfhosted.svc.cluster.local:8080/search?q=<query>
+              ENABLE_SEARCH_QUERY_GENERATION: "true"
+              # Embeddings via OpenRouter (agentgateway has no embedding model)
+              EMBEDDING_ENGINE: openai
+              EMBEDDING_MODEL: openai/text-embedding-3-small
+              EMBEDDING_OPENAI_API_BASE_URL: https://openrouter.ai/api/v1
+              # Background tasks + context compaction
+              ENABLE_AUTOCOMPLETE_GENERATION: "true"
+              SYSTEM_MODEL_EXTERNAL: opencode-go/hy4-flash
+              ENABLE_CONTEXT_COMPACTION: "true"
+              CONTEXT_COMPACTION_MODEL: opencode-go/hy4-flash
+              CONTEXT_COMPACTION_TOKEN_THRESHOLD: "200000"
+              CONTEXT_COMPACTION_TOKEN_CAP: "900000"
+              # Websockets via per-app Valkey
+              ENABLE_WEBSOCKET_SUPPORT: "true"
+              WEBSOCKET_MANAGER: redis
+              WEBSOCKET_REDIS_URL: redis://open-webui-valkey.ai.svc.cluster.local:6379
+              # Memini memory (automatic filter is pasted once via Admin -> Functions)
+              ENABLE_MEMORIES: "false"
+              MEMINI_BASE_URL: http://memini.ai.svc.cluster.local:8080
+              # MCP connectors are pre-seeded through TOOL_SERVER_CONNECTIONS
+              ENABLE_TOOL_SERVERS: "true"
+            envFrom:
+              - secretRef:
+                  name: open-webui-secret
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 10
+            resources:
+              requests:
+                cpu: 100m
+              limits:
+                memory: 2Gi
+    persistence:
+      config:
+        existingClaim: open-webui
+        globalMounts:
+          - path: /app/backend/data
+    route:
+      app:
+        hostnames:
+          - chat.negative7.com
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: http
+    service:
+      app:
+        controller: open-webui
+        primary: true
+        ports:
+          http:
+            port: 8080

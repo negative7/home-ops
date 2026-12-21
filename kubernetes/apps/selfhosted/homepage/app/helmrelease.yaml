@@ -312,6 +312,10 @@ spec:
                   icon: mdi-brain
                   href: https://memini.negative7.com
                   description: Agent Memory
+              - Open WebUI:
+                  icon: mdi-chat
+                  href: https://chat.negative7.com
+                  description: AI Chat UI
 
             - System:
               - Kanidm:

@@ -31,6 +31,7 @@ with concealed custom fields:
   - `securo` — Securo gateway key (also mounted as `key`).
   - `karakeep` — Karakeep AI tagging/summarization key (also mounted as
     `key` in `selfhosted`).
+  - `open-webui` — Open WebUI LLM chat and MCP Bearer key (same key for both).
   - `workstation` — Claude Code / Codex; copy the value into the local
     client config.
   - `claude_desktop` — copy the value into the local client config.
