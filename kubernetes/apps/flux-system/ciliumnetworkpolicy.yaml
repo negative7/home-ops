@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: flux-system-isolate
+  namespace: flux-system
+spec:
+  description: >-
+    Default-deny ingress.
+    Allowed: same namespace, network (GitHub webhook receiver behind envoy-external), observability scrapes (flux controller metrics), and the host/remote-node/apiserver/health entities.
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: flux-system
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+    - fromEntities:
+        - host
+        - remote-node
+        - kube-apiserver
+        - health

@@ -1,0 +1,29 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: downloads-isolate
+  namespace: downloads
+spec:
+  description: >-
+    Default-deny ingress.
+    Allowed: same namespace (*arr interop), network (envoy-internal routes), media (jellyfin/seerr/dashbrr API calls), selfhosted (homepage widgets), observability scrapes, and the host/remote-node/apiserver/health entities.
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: downloads
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: selfhosted
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+    - fromEntities:
+        - host
+        - remote-node
+        - kube-apiserver
+        - health
