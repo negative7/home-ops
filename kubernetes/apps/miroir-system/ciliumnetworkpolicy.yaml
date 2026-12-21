@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: miroir-system-isolate
+  namespace: miroir-system
+spec:
+  description: >-
+    Default-deny ingress.
+    Allowed: same namespace, observability scrapes, and the host/remote-node/apiserver/health entities (probes, miroir webhooks; DRBD replication is node-to-node).
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: miroir-system
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+    - fromEntities:
+        - host
+        - remote-node
+        - kube-apiserver
+        - health

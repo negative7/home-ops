@@ -9,3 +9,4 @@ components:
 resources:
   - ./namespace.yaml
   - ./scrypted/ks.yaml
+  - ./ciliumnetworkpolicy.yaml
