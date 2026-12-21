@@ -4,40 +4,14 @@ version: v1alpha1
 machine:
   ca:
     crt: op://talos-root/home-ops/MACHINE_CA_CRT
-    {% if ENV.IS_CONTROLPLANE %}
-    key: op://talos-root/home-ops/MACHINE_CA_KEY
-    {% endif %}
   features:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
     rbac: true
   token: op://talos-root/home-ops/MACHINE_TOKEN
 cluster:
-  {% if ENV.IS_CONTROLPLANE %}
-  aggregatorCA:
-    crt: op://talos-root/home-ops/CLUSTER_AGGREGATORCA_CRT
-    key: op://talos-root/home-ops/CLUSTER_AGGREGATORCA_KEY
-  etcd:
-    advertisedSubnets:
-      - 10.2.0.0/24
-    ca:
-      crt: op://talos-root/home-ops/CLUSTER_ETCD_CA_CRT
-      key: op://talos-root/home-ops/CLUSTER_ETCD_CA_KEY
-    extraArgs:
-      auto-compaction-mode: revision
-      auto-compaction-retention: "10000"
-      election-timeout: "5000"
-      heartbeat-interval: "500"
-      listen-metrics-urls: http://0.0.0.0:2381
-      snapshot-count: "5000"
-  serviceAccount:
-    key: op://talos-root/home-ops/CLUSTER_SERVICEACCOUNT_KEY
-  {% endif %}
   ca:
     crt: op://talos-root/home-ops/CLUSTER_CA_CRT
-    {% if ENV.IS_CONTROLPLANE %}
-    key: op://talos-root/home-ops/CLUSTER_CA_KEY
-    {% endif %}
   controlPlane:
     endpoint: https://k8s.homelab.internal:6443
   clusterName: home-ops
@@ -46,7 +20,7 @@ cluster:
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/metal-installer/8fac0a83875f7974cd04859e436d5d6ca048f4658cab185ced07c39b9cbc099e:v1.14.8
+  image: factory.talos.dev/metal-installer/8fac0a83875f7974cd04859e436d5d6ca048f4658cab185ced07c39b9cbc099e:{{ talos_version }}
 provisioning:
   wipe: false
 ---
@@ -202,12 +176,6 @@ kind: KubeNodeConfig
 nodeIP:
   validSubnets:
     - 10.2.0.0/24
-{% if ENV.IS_CONTROLPLANE %}
-# KubeNodeConfig does not add the control-plane role label the way .machine.nodeLabels did,
-# and without .cluster.allowSchedulingOnControlPlanes no NoSchedule taint is added either
-labels:
-  node-role.kubernetes.io/control-plane: ""
-{% endif %}
 ---
 apiVersion: v1alpha1
 kind: KubeletConfig
@@ -221,7 +189,7 @@ config:
   shutdownGracePeriod: 120s # mandatory for miroir/DRBD to release cleanly on reboot
   shutdownGracePeriodCriticalPods: 60s
 defaultRuntimeSeccompProfileEnabled: true
-image: ghcr.io/siderolabs/kubelet:v1.37.4
+image: ghcr.io/siderolabs/kubelet:{{ k8s_version }}
 ---
 apiVersion: v1alpha1
 kind: KubeNetworkConfig
@@ -234,108 +202,6 @@ serviceSubnets:
 apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
-{% if ENV.IS_CONTROLPLANE %}
----
-apiVersion: v1alpha1
-kind: KubeAPIServerConfig
-certExtraSANs:
-  - k8s.homelab.internal
-  - 10.2.0.20
-  - 127.0.0.1 # KubePrism
-extraArgs:
-  enable-aggregator-routing: "true"
-  feature-gates: HPAScaleToZero=true
-  runtime-config: admissionregistration.k8s.io/v1beta1=true
-image: registry.k8s.io/kube-apiserver:v1.37.4
----
-# KubeAPIServerConfig does not inject the default Node/RBAC authorizers like .cluster.apiServer did
-apiVersion: v1alpha1
-kind: KubeAuthorizerConfig
-name: node
-type: Node
----
-apiVersion: v1alpha1
-kind: KubeAuthorizerConfig
-name: rbac
-type: RBAC
----
-apiVersion: v1alpha1
-kind: KubeAuditPolicyConfig
-configuration:
-  apiVersion: audit.k8s.io/v1
-  kind: Policy
-  rules:
-    - level: Metadata
----
-apiVersion: v1alpha1
-kind: KubeAuthenticationConfig
-configuration:
-  anonymous:
-    conditions:
-      - path: /livez
-      - path: /readyz
-      - path: /healthz
-    enabled: true
-  jwt: []
----
-# key3 replaced the leaked key2 on 2026-10-21; identity stays as a read fallback
-apiVersion: v1alpha1
-kind: KubeEtcdEncryptionConfig
-config:
-  resources:
-    - providers:
-        - secretbox:
-            keys:
-              - name: key3
-                secret: op://talos-root/home-ops/CLUSTER_SECRETBOX_KEY3
-        - identity: {}
-      resources:
-        - secrets
----
-apiVersion: v1alpha1
-kind: KubeControllerManagerConfig
-extraArgs:
-  bind-address: 0.0.0.0
-  feature-gates: HPAScaleToZero=true
-image: registry.k8s.io/kube-controller-manager:v1.37.4
----
-apiVersion: v1alpha1
-kind: KubeCoreDNSConfig
-enabled: false
----
-apiVersion: v1alpha1
-kind: KubeProxyConfig
-enabled: false
-image: registry.k8s.io/kube-proxy:v1.37.4
----
-apiVersion: v1alpha1
-kind: KubeSchedulerConfig
-config:
-  profiles:
-    - schedulerName: default-scheduler
-      plugins:
-        score:
-          disabled:
-            - name: ImageLocality
-      pluginConfig:
-        - name: PodTopologySpread
-          args:
-            defaultingType: List
-            defaultConstraints:
-              - maxSkew: 1
-                topologyKey: kubernetes.io/hostname
-                whenUnsatisfiable: ScheduleAnyway
-extraArgs:
-  bind-address: 0.0.0.0
-image: registry.k8s.io/kube-scheduler:v1.37.4
----
-apiVersion: v1alpha1
-kind: KubeTalosAPIAccessConfig
-allowedRoles:
-  - os:admin
-allowedKubernetesNamespaces:
-  - system-upgrade
-{% endif %}
 ---
 apiVersion: v1alpha1
 kind: VolumeConfig

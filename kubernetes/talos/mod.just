@@ -35,8 +35,15 @@ gen-schematic-id:
 [doc('Render Talos config for a node')]
 [script]
 render-config node:
-    export IS_CONTROLPLANE="$(just talos machine-controller {{ node }})"
-    talosctl machineconfig patch <(just template "{{ talos_dir }}/machineconfig.yaml.j2") -p @<(just template "{{ talos_dir }}/nodes/{{ node }}.yaml.j2")
+    export TALOS_VERSION="$(just talos talos-version)"
+    export K8S_VERSION="$(just talos k8s-version)"
+    role="controlplane"
+    if [[ -f "{{ talos_dir }}/nodes/workers/{{ node }}.yaml.j2" ]]; then
+        role="workers"
+    fi
+    talosctl machineconfig patch <(just template "{{ talos_dir }}/cluster.yaml.j2" -D "talos_version=${TALOS_VERSION}" -D "k8s_version=${K8S_VERSION}") \
+        -p @<(just template "{{ talos_dir }}/${role}.yaml.j2" -D "talos_version=${TALOS_VERSION}" -D "k8s_version=${K8S_VERSION}") \
+        -p @<(just template "{{ talos_dir }}/nodes/${role}/{{ node }}.yaml.j2")
 
 [doc('Reboot a node')]
 [script]
@@ -74,10 +81,17 @@ download-image version schematic:
         "https://factory.talos.dev/image/{{ schematic }}/{{ version }}/metal-amd64.iso"
     just log info "Downloaded Talos" version "{{ version }}" schematic "{{ schematic }}"
 
+[doc('Fetch Talos version from configuration')]
 [private]
 [script]
-machine-controller node:
-    just template "{{ talos_dir }}/nodes/{{ node }}.yaml.j2" | yq -e 'select(.machine) | (.machine.type == "controlplane") // ""'
+talos-version:
+    yq -r '.talos_version' "{{ talos_dir }}/version.yaml"
+
+[doc('Fetch Kubernetes version from configuration')]
+[private]
+[script]
+k8s-version:
+    yq -r '.k8s_version' "{{ talos_dir }}/version.yaml"
 
 [doc('Get the machine image for a given node')]
 [private]
