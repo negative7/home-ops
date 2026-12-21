@@ -66,19 +66,10 @@ releases:
       - kube-system/coredns
       - system/spegel
 
-  - name: cert-manager-webhook-ovh
-    namespace: cert-manager
-    values:
-      - templates/values.yaml.gotmpl
-    needs:
-      - cert-manager/cert-manager
-
   - name: external-secrets
     namespace: external-secrets
     values:
       - templates/values.yaml.gotmpl
-    needs:
-      - cert-manager/cert-manager-webhook-ovh
 
   - name: onepassword-connect
     namespace: external-secrets
