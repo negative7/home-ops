@@ -111,6 +111,7 @@ name: nbd
 apiVersion: v1alpha1
 kind: SysctlConfig
 params:
+  kernel.kexec_load_disabled: "1"
   fs.inotify.max_user_instances: "8192"
   fs.inotify.max_user_watches: "1048576"
   net.core.default_qdisc: fq

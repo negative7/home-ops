@@ -3,7 +3,7 @@ customization:
   extraKernelArgs:
     - initcall_blacklist=algif_aead_init
     - lsm=lockdown,capability,yama,safesetid,bpf,landlock
-    - sysctl.kernel.kexec_load_disabled=1
+    - i915.enable_guc=3
   systemExtensions:
     officialExtensions:
       - siderolabs/drbd
