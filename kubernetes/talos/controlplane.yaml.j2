@@ -42,7 +42,6 @@ certExtraSANs:
 extraArgs:
   enable-aggregator-routing: "true"
   feature-gates: HPAScaleToZero=true
-  runtime-config: admissionregistration.k8s.io/v1beta1=true
 image: registry.k8s.io/kube-apiserver:{{ k8s_version }}
 ---
 # KubeAPIServerConfig does not inject the default Node/RBAC authorizers like .cluster.apiServer did
