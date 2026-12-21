@@ -37,7 +37,7 @@ validate:
     for node_file in "{{ talos_dir }}"/nodes/*/*.yaml.j2; do
         node="$(basename "${node_file}" .yaml.j2)"
         role="$(basename "$(dirname "${node_file}")")"
-        just log info "Validating Talos config" "node" "${node}"
+        echo "Validating Talos config for ${node}"
         minijinja-cli "{{ talos_dir }}/cluster.yaml.j2" \
             -D "schematic=validate" \
             -D "talos_version=$(just talos talos-version)" \
