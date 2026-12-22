@@ -218,14 +218,6 @@ spec:
                     type: qbittorrent
                     url: http://lviv.homelab.internal:8080
                     key: '{{ "{{" }}HOMEPAGE_VAR_QBIT_KEY{{ "}}" }}'
-              - Autobrr:
-                  icon: autobrr.png
-                  href: https://autobrr.negative7.com
-                  description: Torrent Automation
-                  widget:
-                    type: autobrr
-                    url: http://lviv.homelab.internal:7474
-                    key: '{{ "{{" }}HOMEPAGE_VAR_AUTOBRR_KEY{{ "}}" }}'
 
             - Observability:
               - Gatus:
@@ -292,7 +284,7 @@ spec:
                   description: Document Management
                   widget:
                     type: paperlessngx
-                    url: http://paperless.selfhosted.svc.cluster.local:8000
+                    url: https://paperless.negative7.com
                     key: '{{ "{{" }}HOMEPAGE_VAR_PAPERLESS_KEY{{ "}}" }}'
               - Bichon:
                   icon: mdi-email-search
