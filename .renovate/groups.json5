@@ -63,16 +63,19 @@
       description: "Talos Group",
       groupName: "talos",
       matchPackageNames: ["/installer/", "/talosctl/", "siderolabs/talos"],
-      // The group takes its scope from its first dep (the mise talosctl tool), which made a
-      // cluster OS upgrade read as "fix(mise): ..."
+      // The mise talosctl tool uses the same packageName, but it is a dev tool: keeping it in the
+      // group made the cluster OS upgrade inherit the mise rule's Monday schedule and lose automerge.
+      matchManagers: ["!mise"],
+      // Keep the scope on talos regardless of which dependency is processed first
       semanticCommitScope: "talos",
-      // The talosFactory preset splits patches for the installer and tuppr version only; without
-      // this the mise talosctl tool lands on its own branch and neither reaches minimumGroupSize
+      // Keep minor and patch proposals on separate branches so a minor bump does not swallow the
+      // latest patch of the current minor
       separateMinorPatch: true,
       group: {
         commitMessageTopic: "Talos OS upgrade",
       },
-      minimumGroupSize: 3,
+      // Both factory targets (tuppr TalosUpgrade and kubernetes/talos/version.yaml) must stay together
+      minimumGroupSize: 2,
     },
   ],
 }
