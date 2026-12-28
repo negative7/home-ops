@@ -33,7 +33,7 @@ spec:
       value: "true"
     - name: AWS_REGION
       value: us-east-1
-  image: ghcr.io/renovatebot/renovate:45.45.2@sha256:3daff37a86a67195061d33b473b0b7d5dadc654e8fd9dd4936b0e565bafc88d0
+  image: ghcr.io/renovatebot/renovate:45.56.4@sha256:0e9dfdb02801fad78ece5428d79473af4e816fa5c5c3efff22edd5a0a2d45564
   parallelism: 5
   provider:
     name: forgejo
