@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: ghcr.io/fredrikburmester/streamystats-nextjs
-              tag: v2.23.2@sha256:87d197b779b4ef7ffb9f1b6a045ecd6267da70a903e2523d2f83100f14287532
+              tag: v2.23.3@sha256:a2cbcafed5675e8ba1e568c869dbeaab9ce6a705aaa9897b4d7df791754aeacd
             env: &env
               TZ: America/New_York
               NODE_ENV: production
@@ -79,7 +79,7 @@ spec:
           app:
             image:
               repository: ghcr.io/fredrikburmester/streamystats-job-server
-              tag: v2.23.2@sha256:01880e71d217b4676e72f0fc6fa67f596189501b405c97f6023349a20dff0a96
+              tag: v2.23.3@sha256:1477bbc4f478f7f37ef60627a3a63b19e692773186cabd58ef4d35886a014e98
             env:
               <<: *env
               HOST: 0.0.0.0
