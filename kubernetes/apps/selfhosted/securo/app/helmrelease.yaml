@@ -34,7 +34,7 @@ spec:
           migrate:
             image: &image
               repository: ghcr.io/securo-finance/securo-backend
-              tag: 0.29.0@sha256:17f8778c0a28a6f0af4510d495115af6fe444de4ea84407dbc731860c617793d
+              tag: 0.30.0@sha256:e8be4b7641f9aac9bb3af4466b33543f097b09d392bc0aba686837a5c9c86f21
             command:
               - alembic
               - upgrade
@@ -215,7 +215,7 @@ spec:
           app:
             image:
               repository: ghcr.io/securo-finance/securo-frontend
-              tag: 0.29.0@sha256:71216d5f185c940724069b6713e80a65701f2a85e0ce719fe451edd776a3d8cc
+              tag: 0.30.0@sha256:7d68b68f1b3b6aebcdc6b9b7307f547868b981480eff3b6ed7294e0de963d631
             env:
               BACKEND_URL: http://securo-app.selfhosted.svc.cluster.local:8000
             probes:
