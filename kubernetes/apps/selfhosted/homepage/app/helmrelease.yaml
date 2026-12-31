@@ -266,6 +266,10 @@ spec:
                   icon: karakeep.png
                   href: https://karakeep.negative7.com
                   description: Bookmarks
+              - Mealie:
+                  icon: mealie.png
+                  href: https://mealie.negative7.com
+                  description: Recipes
               - Immich:
                   icon: immich.png
                   href: https://photos.negative7.com

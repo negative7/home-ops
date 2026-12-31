@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: mealie
+spec:
+  components:
+    - ../../../../components/kanidm-oidc
+    - ../../../../components/kopiur/backup
+  dependsOn:
+    - name: miroir
+      namespace: miroir-system
+    - name: kopiur
+      namespace: system
+    - name: kanidm
+      namespace: security
+  interval: 1h
+  path: "./kubernetes/apps/selfhosted/mealie/app"
+  postBuild:
+    substitute:
+      APP: mealie
+      KOPIUR_MOVER_UID: "1000"
+      KOPIUR_MOVER_GID: "1000"
+      OIDC_CALLBACK: /login
+      OIDC_DISPLAY_NAME: Mealie
+      OIDC_LEGACY_CRYPTO: "true"
+      OIDC_SHORT_USERNAME: "true"
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: selfhosted
