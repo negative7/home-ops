@@ -35,7 +35,7 @@ jobs:
       # The action only saves its cache when it runs the install itself, so install here
       # (GitHub downloads are ~350 kB/s per connection from home).
       - name: Setup mise
-        uses: https://github.com/jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        uses: https://github.com/jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
           cache: true
           install_args: github:home-operations/flate aqua:aquasecurity/trivy aqua:google/go-containerregistry aqua:jqlang/jq
