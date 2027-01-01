@@ -11,9 +11,6 @@ spec:
   interval: 30m
   values:
     defaultPodOptions:
-      resourceClaims:
-        - name: gpu
-          resourceClaimTemplateName: silo-gpu
       securityContext:
         fsGroup: 2000
         fsGroupChangePolicy: OnRootMismatch
@@ -96,8 +93,6 @@ spec:
                   failureThreshold: 240
                   periodSeconds: 5
             resources:
-              claims:
-                - name: gpu
               requests:
                 cpu: 100m
                 memory: 1Gi
