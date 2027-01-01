@@ -1,0 +1,124 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: silo-database
+spec:
+  dependsOn:
+    - name: cnpg-operator
+      namespace: cnpg-system
+    - name: cnpg-image-catalog
+      namespace: cnpg-system
+    - name: barman-cloud-plugin
+      namespace: cnpg-system
+    - name: miroir
+      namespace: miroir-system
+    - name: onepassword-connect
+      namespace: external-secrets
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: silo-postgres
+      namespace: silo-system
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      name: silo
+      namespace: silo-system
+  interval: 1h
+  path: "./kubernetes/apps/silo-system/silo/database"
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: silo-system
+  timeout: 10m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: silo-search
+spec:
+  dependsOn:
+    - name: miroir
+      namespace: miroir-system
+    - name: onepassword-connect
+      namespace: external-secrets
+  interval: 1h
+  path: "./kubernetes/apps/silo-system/silo/search"
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: silo-system
+  timeout: 5m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: silo
+spec:
+  components:
+    - ../../../../components/kanidm-oidc
+    - ../../../../components/valkey
+  dependsOn:
+    - name: envoy-gateway
+      namespace: network
+    - name: intel-gpu-resource-driver
+      namespace: kube-system
+    - name: kanidm
+      namespace: security
+    - name: kopiur
+      namespace: system
+    - name: kopiur-repository
+      namespace: system
+    - name: onepassword-connect
+      namespace: external-secrets
+    - name: silo-database
+    - name: silo-search
+  interval: 1h
+  path: "./kubernetes/apps/silo-system/silo/app"
+  postBuild:
+    substitute:
+      APP: silo
+      OIDC_CALLBACK: /api/v2/auth/oauth/callback
+      OIDC_DISPLAY_NAME: Silo
+      OIDC_IMAGE_URL: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/silo-server.svg
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: silo-system
+  timeout: 5m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: silo-transcode
+spec:
+  dependsOn:
+    - name: intel-gpu-resource-driver
+      namespace: kube-system
+    - name: silo
+  interval: 1h
+  path: "./kubernetes/apps/silo-system/silo/transcode"
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: silo-system
+  timeout: 5m

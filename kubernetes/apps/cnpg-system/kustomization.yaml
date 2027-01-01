@@ -8,4 +8,5 @@ components:
 resources:
   - ./namespace.yaml
   - ./barman-cloud-plugin/ks.yaml
+  - ./cnpg-image-catalog/ks.yaml
   - ./cnpg-operator/ks.yaml
