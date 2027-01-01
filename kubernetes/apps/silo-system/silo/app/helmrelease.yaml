@@ -1,0 +1,168 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: silo
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: silo
+  interval: 30m
+  values:
+    defaultPodOptions:
+      securityContext:
+        fsGroup: 2000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 2000
+        runAsNonRoot: true
+        runAsUser: 2000
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      silo:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        replicas: 2
+        statefulset:
+          podManagementPolicy: Parallel
+        type: statefulset
+        containers:
+          app:
+            image:
+              repository: ghcr.io/home-operations/silo-server
+              tag: 0.24.2@sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47
+            env:
+              DATABASE_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-postgres-app
+                    key: uri
+              MODE: api
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-kanidm-oauth2-credentials
+                    key: client-secret
+              PORT: &port 8080
+              REDIS_URL: redis://silo-valkey.silo-system.svc.cluster.local:6379
+              # Silo refuses to start if the recorded artwork path changes
+              SILO_ARTWORK_PATH: /config/silo/artwork
+              # pg_dump 18 cannot dump PostgreSQL 19
+              SILO_BACKUP_ENABLED: "false"
+              SILO_CONFIG_FILE: /config/deployment.yaml
+              SILO_MEILISEARCH_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-search
+                    key: MEILI_MASTER_KEY
+              SILO_MEILISEARCH_URL: http://silo-search.silo-system.svc.cluster.local:7700
+              SILO_METRICS_LISTEN: 0.0.0.0:9090
+              SILO_PLUGIN_CACHE_DIR: /config/silo/plugins
+              SILO_PUBLIC_URL: https://silo.negative7.com
+              SILO_SEARCH_PROVIDER: meilisearch
+              SILO_TRANSCODE_NODES_FILE: /config/transcode-nodes.yaml
+              SILO_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.0/8,::1/128
+              TZ: America/New_York
+            envFrom:
+              - secretRef:
+                  name: silo-secret
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/ready
+                    port: *port
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 240
+                  periodSeconds: 5
+            resources:
+              requests:
+                cpu: 100m
+                memory: 1Gi
+              limits:
+                memory: 2Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+    persistence:
+      config:
+        existingClaim: silo-config
+        globalMounts:
+          - path: /config/silo
+      config-file:
+        type: configMap
+        name: silo-configmap
+        globalMounts:
+          - path: /config/deployment.yaml
+            readOnly: true
+            subPath: deployment.yaml
+          - path: /config/transcode-nodes.yaml
+            readOnly: true
+            subPath: transcode-nodes.yaml
+      keys:
+        type: secret
+        name: silo-transcode
+        globalMounts:
+          - path: /keys
+            readOnly: true
+      media:
+        type: nfs
+        server: lviv.homelab.internal
+        path: /mnt/tank/data
+        advancedMounts:
+          silo:
+            app:
+              - path: /data
+                readOnly: true
+      tmp:
+        type: emptyDir
+        sizeLimit: 50Gi
+        globalMounts:
+          - path: /tmp
+    route:
+      app:
+        forceRename: silo
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            path: /api/v1/health
+        hostnames:
+          - silo.negative7.com
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    service:
+      app:
+        forceRename: silo
+        ports:
+          http:
+            port: *port
+            primary: true
+          metrics:
+            port: 9090
+    serviceMonitor:
+      app:
+        service:
+          identifier: app
+        endpoints:
+          - port: metrics
+            interval: 30s

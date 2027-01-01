@@ -1,0 +1,28 @@
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: silo-config
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  nfs:
+    server: lviv.homelab.internal
+    path: /mnt/tank/data/silo
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: silo-config
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: silo-config
+  resources:
+    requests:
+      storage: 100Gi

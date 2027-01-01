@@ -148,6 +148,10 @@ spec:
                     type: plex
                     url: http://plex.media.svc.cluster.local:32400
                     key: '{{ "{{" }}HOMEPAGE_VAR_PLEX_TOKEN{{ "}}" }}'
+              - Silo:
+                  icon: silo-server.png
+                  href: https://silo.negative7.com
+                  description: Media Server
               - Requests:
                   icon: jellyseerr.png
                   href: https://requests.negative7.com
