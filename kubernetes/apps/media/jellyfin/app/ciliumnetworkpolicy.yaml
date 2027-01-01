@@ -33,3 +33,13 @@ spec:
         - ports:
             - port: "8096"
               protocol: TCP
+  egress:
+    # Webhook plugin -> Silo webhook-sync (Jellyfin's internet-egress label blocks cluster traffic)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
