@@ -1,0 +1,20 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: mcp-outline
+spec:
+  mcp:
+    targets:
+      - name: outline
+        static:
+          host: outline.negative7.com
+          path: /mcp
+          port: 443
+          protocol: StreamableHTTP
+          policies:
+            auth:
+              secretRef:
+                name: agentgateway-outline
+            tls:
+              sni: outline.negative7.com

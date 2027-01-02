@@ -12,6 +12,7 @@ resources:
   - ./konflate
   - ./kubectl
   - ./kubesearch
+  - ./outline
   - ./securo
   - ./sidero
   - ./unifi_network
