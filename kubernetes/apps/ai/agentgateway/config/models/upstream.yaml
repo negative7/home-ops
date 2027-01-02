@@ -1,4 +1,5 @@
-# Kept from the LiteLLM catalog. ChatGPT/OpenAI models were intentionally dropped.
+# Cloud models kept from the LiteLLM catalog (ChatGPT/OpenAI models were intentionally
+# dropped). workstation/* models mirror llama-swap's /v1/models at 10.0.1.104:12434.
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
@@ -69,63 +70,6 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
-  name: workstation-gemma4-12b
-spec:
-  baseURL: http://10.0.1.104:12434/v1
-  match:
-    model: workstation/gemma4-12b
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: agentgateway-llm
-      sectionName: models
-  policies:
-    transformations:
-      - expression: '"gemma4-12b"'
-        field: model
-  provider: OpenAI
----
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayModel
-metadata:
-  name: workstation-gemma4-26b
-spec:
-  baseURL: http://10.0.1.104:12434/v1
-  match:
-    model: workstation/gemma4-26b
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: agentgateway-llm
-      sectionName: models
-  policies:
-    transformations:
-      - expression: '"gemma4-26b"'
-        field: model
-  provider: OpenAI
----
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayModel
-metadata:
-  name: workstation-gemma4-e4b
-spec:
-  baseURL: http://10.0.1.104:12434/v1
-  match:
-    model: workstation/gemma4-e4b
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: agentgateway-llm
-      sectionName: models
-  policies:
-    transformations:
-      - expression: '"gemma4-e4b"'
-        field: model
-  provider: OpenAI
----
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayModel
-metadata:
   name: workstation-gpt-oss-20b
 spec:
   baseURL: http://10.0.1.104:12434/v1
@@ -145,11 +89,11 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
-  name: workstation-qwen3.5-9b
+  name: workstation-muse-glimmer-30b-q3kxl
 spec:
   baseURL: http://10.0.1.104:12434/v1
   match:
-    model: workstation/qwen3.5-9b
+    model: workstation/muse-glimmer-30b-q3kxl
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
@@ -157,18 +101,18 @@ spec:
       sectionName: models
   policies:
     transformations:
-      - expression: '"qwen3.5-9b"'
+      - expression: '"muse-glimmer-30b-q3kxl"'
         field: model
   provider: OpenAI
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
-  name: workstation-qwen3.5-9b-photos
+  name: workstation-qwen3-vl-8b
 spec:
   baseURL: http://10.0.1.104:12434/v1
   match:
-    model: workstation/qwen3.5-9b-photos
+    model: workstation/qwen3-vl-8b
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
@@ -176,26 +120,7 @@ spec:
       sectionName: models
   policies:
     transformations:
-      - expression: '"qwen3.5-9b-photos"'
-        field: model
-  provider: OpenAI
----
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayModel
-metadata:
-  name: workstation-qwen3.6-35b
-spec:
-  baseURL: http://10.0.1.104:12434/v1
-  match:
-    model: workstation/qwen3.6-35b
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: agentgateway-llm
-      sectionName: models
-  policies:
-    transformations:
-      - expression: '"qwen3.6-35b"'
+      - expression: '"qwen3-vl-8b"'
         field: model
   provider: OpenAI
 ---
@@ -221,11 +146,11 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
-  name: workstation-qwen3.8-27b-photos
+  name: workstation-qwen3.8-27b-iq3s
 spec:
   baseURL: http://10.0.1.104:12434/v1
   match:
-    model: workstation/qwen3.8-27b-photos
+    model: workstation/qwen3.8-27b-iq3s
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
@@ -233,6 +158,44 @@ spec:
       sectionName: models
   policies:
     transformations:
-      - expression: '"qwen3.8-27b-photos"'
+      - expression: '"qwen3.8-27b-iq3s"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: workstation-qwen4-35b
+spec:
+  baseURL: http://10.0.1.104:12434/v1
+  match:
+    model: workstation/qwen4-35b
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    transformations:
+      - expression: '"qwen4-35b"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: workstation-qwen4-35b-256k
+spec:
+  baseURL: http://10.0.1.104:12434/v1
+  match:
+    model: workstation/qwen4-35b-256k
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    transformations:
+      - expression: '"qwen4-35b-256k"'
         field: model
   provider: OpenAI
