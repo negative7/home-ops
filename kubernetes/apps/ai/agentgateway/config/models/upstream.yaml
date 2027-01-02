@@ -25,6 +25,28 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
+  name: neuralwatt-glm-5.3-flash
+spec:
+  baseURL: https://api.neuralwatt.com/v1
+  match:
+    model: neuralwatt/glm-5.3-flash
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-neuralwatt
+    transformations:
+      - expression: '"glm-5.3-flash"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
   name: openrouter-dsv4.1f
 spec:
   baseURL: https://openrouter.ai/api/v1
